@@ -4,6 +4,7 @@ import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
 import { ACCEPT, MAX_FILES, formatSize, readAttachment } from '../services/attachments.js'
 import Mascot from './Mascot.jsx'
+import ModelSelector from './ModelSelector.jsx'
 
 const ILLUSTRATIONS = [
   [/diapositiva|presenta|exposici/i, 'presentations'],
@@ -290,6 +291,7 @@ export default function ChatPanel({
                   <Mic size={18} strokeWidth={1.5} aria-hidden="true" />
                 )}
               </button>
+              <ModelSelector />
               <small className="input-hint">
                 {dictation.listening ? 'Escuchando… pulsa detener para terminar' : 'Enter para enviar · Shift+Enter nueva línea'}
               </small>

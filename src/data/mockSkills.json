@@ -16,5 +16,23 @@
     "structure": ["Portada", "Problema", "Conceptos clave", "Ejemplo", "Conclusiones", "Preguntas"],
     "rules": ["Máximo 5 viñetas por diapositiva", "Máximo 10 palabras por viñeta", "Sugerir una imagen por diapositiva"],
     "avoid": ["Bloques de texto largos", "Tecnicismos sin explicar"]
+  },
+  {
+    "id": "mock-resumen-lectura",
+    "name": "Resumen de lectura",
+    "taskType": "resumen",
+    "tone": "claro, objetivo y sintético",
+    "structure": ["Idea central", "Puntos clave", "Conceptos importantes", "Preguntas de repaso"],
+    "rules": ["Máximo 5 puntos clave", "Resaltar definiciones en una sola línea", "Incluir 3 preguntas cortas al final"],
+    "avoid": ["Copiar párrafos literales", "Opiniones personales", "Detalles secundarios"]
+  },
+  {
+    "id": "mock-plan-estudio",
+    "name": "Plan de estudio semanal",
+    "taskType": "plan",
+    "tone": "motivador, práctico y ordenado",
+    "structure": ["Meta de la semana", "Distribución por días", "Bloques de repaso activo", "Autoevaluación"],
+    "rules": ["Sesiones de máximo 45 minutos con descansos", "Priorizar los temas más difíciles al inicio", "Incluir una actividad práctica cada día"],
+    "avoid": ["Horarios poco realistas", "Estudiar solo releyendo apuntes"]
   }
 ]

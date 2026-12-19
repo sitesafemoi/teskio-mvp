@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 
 const CHIPS = [
@@ -11,6 +11,16 @@ export default function ChatPanel({ messages, busy, saveState, onSend, onSave, o
   const [draft, setDraft] = useState('')
   const canCorrect = messages.some((message) => message.role === 'assistant')
   const saving = saveState?.status === 'saving'
+  const list = useRef(null)
+
+  // Muestra la respuesta nueva desde su inicio; si no, baja hasta el final.
+  useEffect(() => {
+    const box = list.current
+    const last = box.lastElementChild
+    box.scrollTop = last?.classList.contains('assistant')
+      ? box.scrollTop + last.getBoundingClientRect().top - box.getBoundingClientRect().top
+      : box.scrollHeight
+  }, [messages, busy])
 
   function submit(event) {
     event.preventDefault()
@@ -23,7 +33,7 @@ export default function ChatPanel({ messages, busy, saveState, onSend, onSave, o
   return (
     <section className="panel">
       <h2>Chat</h2>
-      <div className="messages">
+      <div className="messages" ref={list}>
         {messages.length === 0 && (
           <div className="empty">
             <img src={BRAND.mascotPath} alt="" onError={(e) => (e.currentTarget.hidden = true)} />

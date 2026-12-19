@@ -76,14 +76,16 @@ export const SIMULATED = MOCK_MODE || providers().length === 0
 export async function chat(messages) {
   if (MOCK_MODE || providers().length === 0) return { text: mockReply(messages), source: 'mock', provider: 'mock' }
 
-  const errors = []
+  // Un solo motivo por proveedor, para que el aviso quepa en pantalla.
+  const errors = new Map()
   for (const provider of providers()) {
     try {
       const text = await callProvider(provider, messages)
       return { text, source: 'llm', provider: provider.name }
     } catch (error) {
-      errors.push(`${provider.model}: ${error.message}`)
+      console.warn(`${provider.model}: ${error.message}`)
+      errors.set(provider.name === 'openai' ? 'OpenAI' : 'OpenRouter', error.message)
     }
   }
-  throw new Error(errors.join(' | '))
+  throw new Error([...errors].map(([name, reason]) => `${name}: ${reason}`).join(' | '))
 }

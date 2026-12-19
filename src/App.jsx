@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
 import Sidebar from './components/Sidebar.jsx'
+import SlidesPanel from './components/SlidesPanel.jsx'
 import SkillRunnerModal from './components/SkillRunnerModal.jsx'
 import SkillsGrid from './components/SkillsGrid.jsx'
 import { BRAND } from './config/brand.js'
@@ -12,7 +13,7 @@ import { chat, SIMULATED } from './services/llm.js'
 
 const CHAT_PROMPT = {
   role: 'system',
-  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #.`,
+  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #. Si preparas diapositivas, usa para cada una "Diapositiva N: título", viñetas con "- " y una línea "Notas del orador: ...".`,
 }
 
 export default function App() {
@@ -171,6 +172,8 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {view === 'chat' && <SlidesPanel messages={messages} />}
 
       {selected && <SkillRunnerModal skill={selected} onClose={() => setSelected(null)} />}
     </div>

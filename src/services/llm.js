@@ -16,7 +16,7 @@ function providers() {
     name: 'openai',
     url: OPENAI_URL,
     key: env.VITE_OPENAI_API_KEY,
-    model: env.VITE_OPENAI_MODEL || 'gpt-6-luna',
+    model: env.VITE_OPENAI_MODEL || 'gpt-6.2-sol',
   }
   const models = new Set([
     env.VITE_OPENROUTER_FALLBACK_MODEL || 'prime-intellect/intellect-4:free',

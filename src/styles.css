@@ -1217,3 +1217,20 @@ button.kio-bubble.compact { width: 5rem; }
   .kio-bubble .kio-frame { width: 3.2rem; height: 3.2rem; }
   .kio-bubble .kio-figure { width: 3.9rem; height: 3.9rem; }
 }
+
+/* Vista previa de diapositivas */
+.slides-panel { width: 20rem; flex: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; overflow-y: auto; background: var(--teskio-sidebar); border-left: 1px solid var(--teskio-border); }
+.slides-head, .slides-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+button.slides-icon { display: inline-flex; padding: 0.4rem; border-radius: 999px; background: transparent; color: var(--teskio-text); }
+button.slides-icon:hover:not(:disabled) { background: var(--teskio-surface-hover); }
+.slide-card { min-height: 12rem; padding: 1rem; border-radius: 16px; background: var(--teskio-surface-raised); border: 1px solid var(--teskio-border-strong); border-top: 4px solid var(--teskio-accent); }
+.slide-card small, .slide-notes small { color: var(--teskio-muted); font-size: 0.72rem; font-weight: 700; text-transform: uppercase; }
+.slide-card h3 { margin: 0.3rem 0 0.6rem; font-size: 1.05rem; }
+.slide-card ul { margin: 0; padding-left: 1.1rem; font-size: 0.86rem; line-height: 1.5; }
+.slide-notes { padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px dashed var(--teskio-border-strong); font-size: 0.8rem; }
+.slide-notes p { margin: 0.3rem 0 0; }
+button.slides-open { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 22; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; font-size: 0.82rem; }
+.app-shell:has(.slides-panel) .kio-bubble { right: 20.5rem; }
+@media (max-width: 1100px) {
+  .slides-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 35; width: min(20rem, 90vw); }
+}

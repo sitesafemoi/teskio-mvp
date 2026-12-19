@@ -264,6 +264,11 @@ export default function ChatPanel({
             onKeyDown={handleKeyDown}
             readOnly={dictation.listening}
           />
+          {files.some((file) => file.kind === 'other') && (
+            <p className="composer-note" role="alert">
+              La IA no puede leer PDF, DOCX ni formatos similares: solo recibe el nombre. Pega el texto aquí o sube un .txt o .md.
+            </p>
+          )}
           {(fileError || dictation.error) && (
             <p className="composer-note" role="alert">{fileError || dictation.error}</p>
           )}

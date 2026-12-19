@@ -163,8 +163,7 @@ textarea::placeholder {
   width: 1.15rem;
   height: 1.15rem;
   flex: none;
-  object-fit: contain;
-  filter: brightness(0) invert(0.88) sepia(0.18) saturate(1.1) hue-rotate(225deg);
+  color: var(--teskio-lavender);
 }
 
 .nav-icon.subtle {
@@ -1153,3 +1152,12 @@ button.icon-btn { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 999p
 button.icon-btn.recording { background: #b91c1c; border-color: #f87171; color: #fff; animation: pulse 1.2s ease-in-out infinite; }
 .composer-tools { display: flex; align-items: center; gap: 0.4rem; }
 .composer-note { margin: 0.3rem 0.4rem 0; font-size: 0.76rem; color: var(--teskio-gold); }
+
+/* Controles con iconos */
+button.icon-btn, button.send-btn, button.modal-close, button.menu-toggle, button.attachment-remove, button.save-btn, button.copy-btn, button.link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
+button.menu-toggle { display: none; }
+@media (max-width: 860px) { button.menu-toggle { display: inline-flex; } }
+button.icon-btn { border-color: transparent; color: var(--teskio-muted); }
+button.icon-btn:hover:not(:disabled) { background: var(--teskio-surface-hover); color: var(--teskio-text); }
+button.icon-btn.recording, button.icon-btn.recording:hover { background: #b91c1c; color: #fff; }
+button.send-btn { width: 2.2rem; height: 2.2rem; padding: 0; }

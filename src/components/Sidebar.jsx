@@ -1,3 +1,4 @@
+import { History, Layers, MessageSquare, Plus } from 'lucide-react'
 import Mascot from './Mascot.jsx'
 
 export default function Sidebar({
@@ -24,7 +25,7 @@ export default function Sidebar({
               onClose()
             }}
           >
-            <img className="nav-icon" src="/assets/icons/navigation/plus.svg" alt="" aria-hidden="true" />
+            <Plus className="nav-icon" strokeWidth={1.5} aria-hidden="true" />
             <span>Nuevo chat</span>
           </button>
 
@@ -36,7 +37,7 @@ export default function Sidebar({
               onClose()
             }}
           >
-            <img className="nav-icon" src="/assets/icons/navigation/skills.svg" alt="" aria-hidden="true" />
+            <Layers className="nav-icon" strokeWidth={1.5} aria-hidden="true" />
             <span>Rutinas</span>
             <span className="count-badge">{skillsCount}</span>
           </button>
@@ -44,7 +45,7 @@ export default function Sidebar({
 
         <div className="sidebar-section">
           <div className="sidebar-label">
-            <img className="nav-icon subtle" src="/assets/icons/navigation/history.svg" alt="" aria-hidden="true" />
+            <History className="nav-icon subtle" strokeWidth={1.5} aria-hidden="true" />
             <span>Historial</span>
           </div>
 
@@ -61,7 +62,7 @@ export default function Sidebar({
                     onClose()
                   }}
                 >
-                  <img className="nav-icon subtle" src="/assets/icons/navigation/chat.svg" alt="" aria-hidden="true" />
+                  <MessageSquare className="nav-icon subtle" strokeWidth={1.5} aria-hidden="true" />
                   <span className="history-copy">
                     <span className="history-title">{item.title}</span>
                     {item.preview && <small className="history-preview">{item.preview}</small>}

@@ -1,3 +1,4 @@
+import { Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
 import Sidebar from './components/Sidebar.jsx'
@@ -21,7 +22,6 @@ export default function App() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [chatError, setChatError] = useState('')
-  const [localMode, setLocalMode] = useState(store.isLocalMode())
   const [saveState, setSaveState] = useState(null)
   const [view, setView] = useState('chat')
   const [activeChatId, setActiveChatId] = useState(null)
@@ -29,7 +29,6 @@ export default function App() {
 
   async function refresh() {
     setSkills(await store.getSkills())
-    setLocalMode(store.isLocalMode())
   }
 
   useEffect(() => {
@@ -63,7 +62,7 @@ export default function App() {
       setSaveState({
         status: 'saved',
         id: skill.id,
-        text: `✓ "${skill.name}" guardada en tus Rutinas${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
+        text: `"${skill.name}" guardada en tus Rutinas${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
       })
     } catch (error) {
       setSaveState({ status: 'error', text: `No se pudo guardar: ${error.message}` })
@@ -105,10 +104,6 @@ export default function App() {
     setSaveState(null)
   }
 
-  const modes = [
-    SIMULATED && 'IA simulada',
-    localMode && 'Guardado local',
-  ].filter(Boolean)
 
   return (
     <div className="app-shell">
@@ -133,7 +128,7 @@ export default function App() {
             aria-expanded={sidebarOpen}
             onClick={() => setSidebarOpen((open) => !open)}
           >
-            ☰
+            <Menu size={18} aria-hidden="true" />
           </button>
 
           <button type="button" className="brand-lockup" onClick={reset} aria-label={`${BRAND.name}, ir a Nuevo chat`}>
@@ -141,9 +136,7 @@ export default function App() {
             <span className="brand-name">{BRAND.name}</span>
           </button>
 
-          {modes.length > 0 && (
-            <span className="banner status-pill">{modes.join(' · ')}</span>
-          )}
+          {SIMULATED && <span className="banner status-pill">IA simulada</span>}
 
         </header>
 

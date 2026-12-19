@@ -29,7 +29,7 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
           </div>
         </div>
         <button type="button" className="secondary small" onClick={onLoadDemo}>
-          Cargar demo offline
+          Cargar ejemplos
         </button>
       </div>
 

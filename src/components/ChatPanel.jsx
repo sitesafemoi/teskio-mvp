@@ -1,3 +1,4 @@
+import { ArrowRight, ArrowUp, Check, Mic, Paperclip, Sparkles, Square, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
@@ -50,7 +51,7 @@ function Attachment({ file, onRemove }) {
       </span>
       {onRemove && (
         <button type="button" className="attachment-remove" onClick={onRemove} aria-label={`Quitar ${file.name}`}>
-          ✕
+          <X size={14} aria-hidden="true" />
         </button>
       )}
     </div>
@@ -167,7 +168,7 @@ export default function ChatPanel({
                 </span>
                 {onOpenRoutines && (
                   <button type="button" className="link-btn" onClick={onOpenRoutines}>
-                    Ver todas →
+                    Ver todas <ArrowRight size={14} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -272,7 +273,7 @@ export default function ChatPanel({
                 aria-label="Adjuntar archivos o fotos"
                 title="Adjuntar archivos o fotos"
               >
-                📎
+                <Paperclip size={18} strokeWidth={1.5} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -283,10 +284,14 @@ export default function ChatPanel({
                 aria-label={dictation.listening ? 'Detener dictado' : 'Dictar por voz'}
                 title={dictation.supported ? 'Dictar por voz (no envía solo)' : 'Este navegador no soporta dictado'}
               >
-                {dictation.listening ? '■' : '🎤'}
+                {dictation.listening ? (
+                  <Square size={14} fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Mic size={18} strokeWidth={1.5} aria-hidden="true" />
+                )}
               </button>
               <small className="input-hint">
-                {dictation.listening ? 'Escuchando… pulsa ■ para terminar' : 'Enter para enviar · Shift+Enter nueva línea'}
+                {dictation.listening ? 'Escuchando… pulsa detener para terminar' : 'Enter para enviar · Shift+Enter nueva línea'}
               </small>
             </div>
             <div className="actions">
@@ -301,11 +306,11 @@ export default function ChatPanel({
                 onClick={onSave}
                 disabled={busy || isEmpty}
               >
-                <img className="btn-icon" src="/assets/illustrations/sparkle.svg" alt="" aria-hidden="true" />
-                {saving ? 'Guardando…' : saved ? '✓ Guardada' : 'Guardar en mi panel'}
+                {saved ? <Check size={15} aria-hidden="true" /> : <Sparkles size={15} strokeWidth={1.5} aria-hidden="true" />}
+                {saving ? 'Guardando…' : saved ? 'Guardada' : 'Guardar en mi panel'}
               </button>
-              <button type="submit" className="send-btn" disabled={busy || reading || (!draft.trim() && !files.length)}>
-                Enviar
+              <button type="submit" className="send-btn" disabled={busy || reading || (!draft.trim() && !files.length)} aria-label="Enviar" title="Enviar">
+                <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
               </button>
             </div>
           </div>

@@ -1,3 +1,5 @@
+import Mascot from './Mascot.jsx'
+
 const ILLUSTRATIONS = [
   [/diapositiva|presenta|exposici/i, 'presentations'],
   [/informe|reporte|ensayo/i, 'reports'],
@@ -14,11 +16,17 @@ function illustrationFor(skill) {
 
 export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate, onDelete, onLoadDemo }) {
   return (
-    <section className="panel skills-panel" aria-label="Panel de Skills guardadas">
+    <section className="panel routines-panel" aria-label="Panel de Rutinas guardadas">
       <div className="panel-head">
         <div className="head-title">
-          <h2>Mi panel de Skills</h2>
-          <span className="count-badge">{skills.length}</span>
+          <Mascot variant="info" className="kio-inline" alt="" />
+          <div>
+            <div className="head-row">
+              <h2>Mis Rutinas</h2>
+              <span className="count-badge">{skills.length}</span>
+            </div>
+            <p className="panel-subtitle">Reutiliza tus formatos guardados en un clic con cualquier tema nuevo.</p>
+          </div>
         </div>
         <button type="button" className="secondary small" onClick={onLoadDemo}>
           Cargar demo offline
@@ -27,11 +35,11 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
 
       {skills.length === 0 ? (
         <div className="empty empty-skills">
-          <img src="/assets/icons/navigation/skills.svg" alt="" aria-hidden="true" />
-          <p className="empty-title">Aún no tienes Skills guardadas.</p>
+          <Mascot variant="ayuda" className="kio-empty" alt="" />
+          <p className="empty-title">Aún no tienes Rutinas guardadas.</p>
           <p className="empty-hint">Crea una desde el chat y pulsa <strong>Guardar en mi panel</strong>, o carga los ejemplos para probar.</p>
           <button type="button" className="secondary" onClick={onLoadDemo}>
-            Cargar Skills de ejemplo
+            Cargar Rutinas de ejemplo
           </button>
         </div>
       ) : (

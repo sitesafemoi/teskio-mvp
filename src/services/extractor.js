@@ -89,7 +89,7 @@ Reglas:
 ${list(skill.rules)}
 Evita:
 ${list(skill.avoid)}
-Responde en español y entrega solo el resultado.`
+Responde en español y entrega solo el resultado, en texto plano: sin símbolos de Markdown como ** o #.`
   return [
     { role: 'system', content: system },
     { role: 'user', content: input },

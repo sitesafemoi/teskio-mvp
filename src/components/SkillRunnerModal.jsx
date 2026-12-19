@@ -1,6 +1,7 @@
 import { useEffect, useId, useState } from 'react'
 import { buildSkillMessages } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
+import Mascot from './Mascot.jsx'
 
 const ORIGINS = {
   openai: 'OpenAI · IA real',
@@ -11,6 +12,22 @@ const ORIGINS = {
 function originLabel(result) {
   if (ORIGINS[result.provider]) return ORIGINS[result.provider]
   return `${result.provider ?? 'desconocido'} · ${result.source === 'mock' ? 'Simulado' : 'IA real'}`
+}
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    // Plan B: sin permiso o fuera de localhost, clipboard no funciona.
+    const area = document.createElement('textarea')
+    area.value = text
+    document.body.append(area)
+    area.select()
+    const copied = document.execCommand('copy')
+    area.remove()
+    return copied
+  }
 }
 
 export default function SkillRunnerModal({ skill, onClose }) {
@@ -59,19 +76,14 @@ export default function SkillRunnerModal({ skill, onClose }) {
 
   async function copy() {
     if (!result?.text) return
-    try {
-      await navigator.clipboard.writeText(result.text)
-      setCopyState('copied')
-    } catch {
-      setCopyState('failed')
-    }
+    setCopyState((await copyText(result.text)) ? 'copied' : 'failed')
   }
 
   const copyLabel =
     copyState === 'copied'
       ? '✓ Copiado'
       : copyState === 'failed'
-        ? 'Selecciona el texto para copiar'
+        ? 'No se pudo copiar: selecciona el texto'
         : 'Copiar'
 
   return (
@@ -86,12 +98,15 @@ export default function SkillRunnerModal({ skill, onClose }) {
         aria-labelledby={titleId}
       >
         <div className="modal-head">
-          <div>
-            <h2 id={titleId}>{skill.name}</h2>
-            <p className="modal-meta">
-              <span className="skill-type">{skill.taskType}</span>
-              <span className="skill-tone">{skill.tone}</span>
-            </p>
+          <div className="modal-title-group">
+            <Mascot variant="puerta" className="kio-inline" alt="" />
+            <div>
+              <h2 id={titleId}>{skill.name}</h2>
+              <p className="modal-meta">
+                <span className="skill-type">{skill.taskType}</span>
+                <span className="skill-tone">{skill.tone}</span>
+              </p>
+            </div>
           </div>
           <button
             type="button"
@@ -110,7 +125,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
           id={`${titleId}-input`}
           rows={5}
           value={input}
-          placeholder="Pega un texto o escribe un tema nuevo para aplicar esta Skill"
+          placeholder="Pega un texto o escribe un tema nuevo para aplicar esta Rutina"
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
           autoFocus
@@ -127,7 +142,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
 
         {busy && (
           <p className="save-status" role="status">
-            Aplicando la Skill con tu entrada…
+            Aplicando la Rutina con tu entrada…
           </p>
         )}
 
@@ -159,7 +174,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
         )}
 
         <details>
-          <summary>Ver JSON de la Skill</summary>
+          <summary>Ver JSON de la Rutina</summary>
           <pre>{JSON.stringify(skill, null, 2)}</pre>
         </details>
       </div>

@@ -1,16 +1,31 @@
 :root {
+  /* Marca Teskio */
   --teskio-primary: #8055A5;
   --teskio-primary-dark: #563782;
+  --teskio-accent: #B794F6;
+  --teskio-accent-soft: rgba(183, 148, 246, 0.16);
+  --teskio-gold: #F4D395;
   --teskio-lavender: #E8DDF5;
   --teskio-sage: #C9DDB1;
   --teskio-cream: #FCE7BD;
   --teskio-blue: #D5EBF3;
   --teskio-pink: #F5DDED;
-  --teskio-background: #FAF8FC;
-  --teskio-text: #291B40;
-  --teskio-white: #FFFFFF;
-  --teskio-muted: #6E627B;
+
+  /* Superficies Gemini dark mode */
+  --teskio-bg: #131314;
+  --teskio-sidebar: #1B1C1E;
+  --teskio-surface: #1E1F20;
+  --teskio-surface-raised: #282A2C;
+  --teskio-surface-hover: #313336;
+  --teskio-border: #333538;
+  --teskio-border-strong: #4A4D52;
+  --teskio-text: #E8E6F0;
+  --teskio-muted: #A4A0B0;
+
+  /* Aliases compatibles */
+  --teskio-background: var(--teskio-bg);
+  --teskio-white: var(--teskio-surface);
   --teskio-radius: 20px;
-  --teskio-shadow: 0 4px 12px rgba(64, 42, 91, .12);
-  --teskio-font: "Nunito", "Segoe UI", sans-serif;
+  --teskio-shadow: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --teskio-font: "Nunito", "Segoe UI", system-ui, sans-serif;
 }

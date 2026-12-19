@@ -1,7 +1,7 @@
 import { useLayoutEffect, useState } from 'react'
 import Mascot from './Mascot.jsx'
 
-/** Acceso flotante al asistente, siempre por encima del composer. */
+/** Acceso flotante al asistente, sin tapar el composer. */
 export default function KioBubble({ compact, onClick }) {
   const [bottom, setBottom] = useState(null)
 
@@ -9,7 +9,9 @@ export default function KioBubble({ compact, onClick }) {
   useLayoutEffect(() => {
     const dock = document.querySelector('.composer-dock')
     if (!dock) return undefined
-    const place = () => setBottom(Math.max(window.innerHeight - dock.getBoundingClientRect().top + 8, 8))
+    // En escritorio va en la esquina, junto al composer; en móvil, por encima.
+    const place = () =>
+      setBottom(window.innerWidth > 860 ? null : window.innerHeight - dock.getBoundingClientRect().top + 8)
     const observer = new ResizeObserver(place)
     observer.observe(dock)
     window.addEventListener('resize', place)

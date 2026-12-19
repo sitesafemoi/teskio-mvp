@@ -43,7 +43,7 @@ const STATUS = {
   other: 'No se puede leer',
 }
 
-function Attachment({ file, onRemove }) {
+export function Attachment({ file, onRemove }) {
   return (
     <div className="attachment">
       {file.kind === 'image' ? (

@@ -211,7 +211,7 @@ export default function ChatPanel({
             {messages.map((message, index) => (
               <div key={index} className={`msg ${message.role}`}>
                 <span className="msg-role">{message.role === 'user' ? 'Tú' : BRAND.name}</span>
-                <div className="msg-text">{message.content}</div>
+                <div className="msg-text">{message.role === 'assistant' ? message.content.replace(/^Tipo: .*\n/gim, '') : message.content}</div>
                 {message.attachments && (
                   <div className="attachments">
                     {message.attachments.map((file) => (

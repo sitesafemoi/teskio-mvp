@@ -11,11 +11,36 @@ import mockChats from './data/mockChats.json'
 import { extractSkill } from './services/extractor.js'
 import * as store from './services/firestore.js'
 import { chat, SIMULATED } from './services/llm.js'
+import { wantsSlides } from './utils/slides.js'
 
 const CHAT_PROMPT = {
   role: 'system',
-  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #. Si preparas diapositivas, usa para cada una "Diapositiva N: título", viñetas con "- " y una línea "Notas del orador: ...". Genera las diapositivas de una vez, sin preguntar antes por colores ni detalles; el visor aplica los colores pedidos. No inventes nombres, NRC, fechas ni docentes.`,
+  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #. No inventes nombres, NRC, fechas ni docentes.`,
 }
+
+const SLIDES_PROMPT = `
+
+Si la tarea es preparar o corregir diapositivas, genera la presentación completa de una vez, sin preguntar por colores ni detalles (el visor aplica los colores). Formato exacto de cada una, separadas por una línea en blanco:
+Diapositiva N: título
+Tipo: uno de la lista
+- puntos
+Notas del orador: lo que dirá el expositor, en 1 a 3 frases.
+
+Tipos y cómo escribir sus puntos:
+- portada: 1 a 3 puntos cortos (subtítulo, materia). Solo la primera.
+- seccion: sin puntos o con 1 frase. Separa bloques en presentaciones largas.
+- idea: 1 frase contundente y, si ayuda, 1 o 2 apoyos.
+- tarjetas: 3 a 6 puntos "Etiqueta: explicación breve".
+- proceso: 3 a 5 pasos en orden, "Paso: explicación breve".
+- comparacion: 2 o 3 puntos "Grupo: elemento; elemento; elemento".
+- diagrama: 1 a 5 flujos "Origen -> Bloque -> Salida", con nombres cortos y hasta 5 bloques. Repite el nombre exacto de un bloque compartido.
+- tabla: filas "celda | celda | celda"; la primera es el encabezado. Hasta 8 filas y 5 columnas.
+- cifras: 2 a 4 puntos "valor: qué significa", con valores reales de hasta 10 caracteres.
+- lista: 3 a 6 puntos, si nada más encaja.
+- imagen: solo si hace falta una captura o foto que pondrá el estudiante. Un punto "Imagen: qué mostrar" y hasta 3 puntos.
+- cierre: 2 a 4 conclusiones o el agradecimiento. Solo la última.
+
+Elige el tipo según el contenido, varía y no repitas el mismo en dos láminas seguidas. Explica los sistemas con diagrama y los datos con tabla. Títulos de hasta 8 palabras; puntos de hasta 16. Entre 8 y 12 láminas, salvo que pidan otra cantidad. Escribe el contenido final que verá el público: si el material es un guion con indicaciones ("Título:", "Texto:", "dos tarjetas", "a la derecha"), aplícalas, pero no las copies. Usa datos concretos del material y no inventes cifras.`
 
 export default function App() {
   const [messages, setMessages] = useState([])
@@ -48,7 +73,9 @@ export default function App() {
     setSaveState(null)
     setBusy(true)
     try {
-      const reply = await chat([CHAT_PROMPT, ...history])
+      const slides = wantsSlides(history)
+      const system = slides ? { ...CHAT_PROMPT, content: CHAT_PROMPT.content + SLIDES_PROMPT } : CHAT_PROMPT
+      const reply = await chat([system, ...history], { slides })
       setMessages([...history, { role: 'assistant', content: reply.text }])
     } catch (error) {
       setChatError(error.message)

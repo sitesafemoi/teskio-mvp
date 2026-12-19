@@ -10,8 +10,12 @@ const EXTRA_FREE_MODELS = ['google/gemma-4-26b-a4b-it:free', 'nvidia/nemotron-3.
 
 export const MOCK_MODE = env.VITE_MOCK_MODE === 'true'
 
+// Las diapositivas piden más criterio: usan un modelo mejor y más tiempo de espera.
+const SLIDES_MODEL = env.VITE_OPENAI_SLIDES_MODEL || 'gpt-6.2-sol'
+const SLIDES_TIMEOUT_MS = Math.max(TIMEOUT_MS, 120000)
+
 // VITE_LLM_PROVIDER=openrouter salta OpenAI.
-function providers() {
+function providers(slides = false) {
   const openai = {
     name: 'openai',
     url: OPENAI_URL,
@@ -28,7 +32,7 @@ function providers() {
     key: env.VITE_OPENROUTER_API_KEY,
     model,
   }))
-  const chain = env.VITE_LLM_PROVIDER === 'openrouter' ? openrouter : [openai, ...openrouter]
+  const chain = env.VITE_LLM_PROVIDER === 'openrouter' ? openrouter : [...(slides && openai.model !== SLIDES_MODEL ? [{ ...openai, model: SLIDES_MODEL }] : []), openai, ...openrouter]
   return chain.filter((p) => p.key)
 }
 
@@ -56,9 +60,9 @@ function toApiMessages(messages, vision) {
   })
 }
 
-async function callProvider({ name, url, key, model }, messages) {
+async function callProvider({ name, url, key, model }, messages, timeout) {
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS)
+  const timer = setTimeout(() => controller.abort(), timeout)
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -98,14 +102,14 @@ export const SIMULATED = MOCK_MODE || providers().length === 0
  * Devuelve { text, source: 'llm' | 'mock', provider: 'openai' | 'openrouter' | 'mock' }.
  * Lanza Error si fallan todos.
  */
-export async function chat(messages) {
+export async function chat(messages, { slides = false } = {}) {
   if (MOCK_MODE || providers().length === 0) return { text: mockReply(messages), source: 'mock', provider: 'mock' }
 
   // Un solo motivo por proveedor, para que el aviso quepa en pantalla.
   const errors = new Map()
-  for (const provider of providers()) {
+  for (const provider of providers(slides)) {
     try {
-      const text = await callProvider(provider, messages)
+      const text = await callProvider(provider, messages, slides ? SLIDES_TIMEOUT_MS : TIMEOUT_MS)
       return { text, source: 'llm', provider: provider.name }
     } catch (error) {
       console.warn(`${provider.model}: ${error.message}`)

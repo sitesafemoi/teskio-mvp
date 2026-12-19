@@ -1240,3 +1240,9 @@ button.slides-open { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 22;
 .slide-preview iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 1920px))); }
 .slides-export { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .slides-export button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; flex: 1; font-size: 0.84rem; }
+
+.slides-tune { display: flex; flex-direction: column; gap: 0.45rem; }
+.slides-tune small { color: var(--teskio-muted); font-size: 0.76rem; }
+.swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+button.swatch { width: 1.6rem; height: 1.6rem; padding: 0; border-radius: 50%; border: 2px solid var(--teskio-border-strong); }
+button.swatch[aria-pressed="true"] { border-color: var(--teskio-text); outline: 2px solid var(--teskio-accent); }

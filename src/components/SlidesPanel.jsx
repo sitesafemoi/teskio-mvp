@@ -2,10 +2,22 @@ import { ChevronLeft, ChevronRight, FileCode, FileDown, PanelRightClose, Present
 import { useEffect, useMemo, useState } from 'react'
 import { previewDoc } from '../utils/deck.js'
 import { downloadHtml, downloadPptx } from '../utils/exportDeck.js'
+import { THEMES, detectTheme } from '../utils/themes.js'
 import { findSlides } from '../utils/slides.js'
 
 /** Vista previa lateral; no se muestra si no hay diapositivas. */
-export default function SlidesPanel({ messages }) {
+const ADJUSTMENTS = [
+  { label: 'Menos láminas', prompt: 'Rehaz las diapositivas con menos láminas, conservando lo esencial.' },
+  { label: 'Más láminas', prompt: 'Rehaz las diapositivas con más láminas y más detalle.' },
+  { label: 'Más práctico', prompt: 'Rehaz las diapositivas con un enfoque práctico y ejemplos.' },
+]
+
+export default function SlidesPanel({ messages, busy, onSend }) {
+  const requested = detectTheme(messages)
+  const [picked, setPicked] = useState(null)
+  const theme = picked ?? requested ?? 'verde'
+  // Un color pedido en el chat manda sobre el elegido antes con un chip.
+  useEffect(() => setPicked(null), [requested])
   const slides = useMemo(() => findSlides(messages), [messages])
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(() => window.innerWidth > 1100)
@@ -17,7 +29,7 @@ export default function SlidesPanel({ messages }) {
     setExporting(true)
     setExportError('')
     try {
-      await downloadPptx(slides)
+      await downloadPptx(slides, theme)
     } catch (error) {
       console.warn('No se pudo crear el PPTX:', error)
       setExportError('No se pudo crear el PPTX. Usa "Descargar HTML".')
@@ -51,7 +63,7 @@ export default function SlidesPanel({ messages }) {
       </div>
 
       <div className="slide-preview">
-        <iframe title={`Diapositiva ${slide.number}`} sandbox="" srcDoc={previewDoc(slide, position, slides.length)} />
+        <iframe title={`Diapositiva ${slide.number}`} sandbox="" srcDoc={previewDoc(slide, position, slides.length, theme)} />
       </div>
 
       {slide.notes && (
@@ -70,8 +82,33 @@ export default function SlidesPanel({ messages }) {
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
+      <div className="slides-tune">
+        <small>¿Ajustamos el color o el contenido?</small>
+        <div className="swatches">
+          {Object.entries(THEMES).map(([key, palette]) => (
+            <button
+              key={key}
+              type="button"
+              className="swatch"
+              style={{ background: `linear-gradient(135deg, ${palette.bg} 50%, ${palette.accent} 50%)` }}
+              aria-pressed={theme === key}
+              aria-label={`Paleta ${palette.label}`}
+              title={palette.label}
+              onClick={() => setPicked(key)}
+            />
+          ))}
+        </div>
+        <div className="chips">
+          {ADJUSTMENTS.map((item) => (
+            <button key={item.label} type="button" className="chip" disabled={busy} onClick={() => onSend(item.prompt)}>
+              {item.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
       <div className="slides-export">
-        <button type="button" onClick={() => downloadHtml(slides)}>
+        <button type="button" onClick={() => downloadHtml(slides, theme)}>
           <FileCode size={16} aria-hidden="true" /> Descargar HTML
         </button>
         <button type="button" className="secondary" onClick={exportPptx} disabled={exporting}>

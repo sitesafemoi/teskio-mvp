@@ -5,14 +5,24 @@ Responde SOLO con un JSON válido, sin texto adicional, con esta forma exacta:
 {"name":"","taskType":"","tone":"","structure":[],"rules":[],"avoid":[]}
 No incluyas el tema concreto: solo el estilo, la estructura y las reglas, incluidas las correcciones del usuario.`
 
-const toText = (value) => (typeof value === 'string' ? value.trim() : '')
+function toText(value) {
+  if (typeof value === 'string') return value.trim()
+  if (typeof value === 'number') return String(value)
+  // Algunos modelos devuelven objetos como { "title": "Introducción" }.
+  if (value && typeof value === 'object') return Object.values(value).map(toText).filter(Boolean).join(': ')
+  return ''
+}
 const toList = (value) =>
   (Array.isArray(value) ? value : [value]).map(toText).filter(Boolean)
+
+// Sirve como id de documento en Firestore (sin "/" ni espacios).
+const isSafeId = (id) => typeof id === 'string' && /^[\w-]{1,80}$/.test(id) && !/^__.*__$/.test(id)
+export const newId = () => `skill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`
 
 /** Garantiza el contrato JSON de Skill. */
 export function normalizeSkill(raw = {}) {
   return {
-    id: toText(raw.id) || `skill-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    id: isSafeId(raw.id) ? raw.id : newId(),
     name: toText(raw.name) || 'Skill sin nombre',
     taskType: toText(raw.taskType) || 'general',
     tone: toText(raw.tone) || 'claro y académico',
@@ -22,17 +32,22 @@ export function normalizeSkill(raw = {}) {
   }
 }
 
-/** Saca el objeto JSON aunque venga con markdown, texto extra o comas sobrantes. */
-export function parseSkillJson(text) {
-  const start = text.indexOf('{')
+/** Saca el JSON de la Skill aunque venga con markdown, texto extra o comas sobrantes. */
+export function parseSkillJson(text = '') {
   const end = text.lastIndexOf('}')
-  if (start === -1 || end <= start) return null
-  const candidate = text.slice(start, end + 1)
-  for (const attempt of [candidate, candidate.replace(/,\s*([}\]])/g, '$1')]) {
-    try {
-      return JSON.parse(attempt)
-    } catch {
-      // probar la siguiente variante
+  // Prueba desde cada "{" para saltar llaves sueltas en el texto previo.
+  for (let start = text.indexOf('{'); start !== -1 && start < end; start = text.indexOf('{', start + 1)) {
+    for (let stop = end; stop > start; stop = text.lastIndexOf('}', stop - 1)) {
+      const candidate = text.slice(start, stop + 1)
+      for (const attempt of [candidate, candidate.replace(/,\s*([}\]])/g, '$1')]) {
+        try {
+          const data = JSON.parse(attempt)
+          const skill = data.skill ?? data
+          if (skill.name || skill.structure || skill.rules) return skill
+        } catch {
+          // probar la siguiente variante
+        }
+      }
     }
   }
   return null
@@ -45,10 +60,15 @@ function fallbackSkill(messages) {
   return { name: first.slice(0, 40), rules: [first, ...corrections].filter(Boolean) }
 }
 
-/** Devuelve { skill, usedFallback } */
+/** Devuelve { skill, usedFallback }. Nunca lanza. */
 export async function extractSkill(messages) {
-  const { text, source } = await chat([...messages, { role: 'user', content: EXTRACT_PROMPT }])
-  const parsed = source === 'llm' ? parseSkillJson(text) : null
+  let parsed = null
+  try {
+    const { text, source } = await chat([...messages, { role: 'user', content: EXTRACT_PROMPT }])
+    if (source === 'llm') parsed = parseSkillJson(text)
+  } catch (error) {
+    console.warn('No se pudo extraer con IA:', error.message)
+  }
   // El id siempre lo generamos nosotros para no pisar Skills existentes.
   const raw = { ...(parsed ?? fallbackSkill(messages)), id: '' }
   return { skill: normalizeSkill(raw), usedFallback: !parsed }

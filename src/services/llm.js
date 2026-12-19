@@ -1,4 +1,5 @@
-// Cadena de proveedores: OpenAI -> OpenRouter de respaldo -> respuesta simulada.
+// Cadena de proveedores: OpenAI -> OpenRouter de respaldo.
+// Solo hay respuesta simulada con VITE_MOCK_MODE=true o sin ninguna clave.
 const env = import.meta.env ?? {}
 const TIMEOUT_MS = Number(env.VITE_LLM_TIMEOUT_MS) || 45000
 const OPENAI_URL = 'https://api.openai.com/v1/chat/completions'
@@ -54,18 +55,19 @@ function mockReply(messages) {
   return `Borrador de ejemplo para: "${last.slice(0, 200)}"\n\n1. Introducción\n2. Desarrollo\n3. Conclusiones`
 }
 
-/** Nunca lanza: devuelve { text, source: 'llm' | 'mock', error } */
+export const SIMULATED = MOCK_MODE || providers().length === 0
+
+/** Devuelve { text, source: 'llm' | 'mock' }. Lanza Error si fallan los proveedores. */
 export async function chat(messages) {
-  if (MOCK_MODE) return { text: mockReply(messages), source: 'mock', error: null }
+  if (MOCK_MODE || providers().length === 0) return { text: mockReply(messages), source: 'mock' }
 
   const errors = []
   for (const provider of providers()) {
     try {
-      return { text: await callProvider(provider, messages), source: 'llm', error: null }
+      return { text: await callProvider(provider, messages), source: 'llm' }
     } catch (error) {
       errors.push(`${provider.model}: ${error.message}`)
     }
   }
-  const error = errors.join(' | ') || 'No hay claves de IA en .env'
-  return { text: mockReply(messages), source: 'mock', error }
+  throw new Error(errors.join(' | '))
 }

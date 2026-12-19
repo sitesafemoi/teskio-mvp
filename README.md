@@ -41,7 +41,7 @@ VITE_OPENAI_MODEL=gpt-4o-mini
 VITE_USE_FIREBASE=false
 ```
 
-`VITE_USE_FIREBASE=true` solo con las 4 `VITE_FIREBASE_*` y las reglas de `skills` abiertas. Sin claves, la app funciona con respuestas simuladas y avisadas en pantalla. Reinicia `npm run dev` después de cambiar `.env`.
+`VITE_USE_FIREBASE=true` solo con las 4 `VITE_FIREBASE_*` y las reglas de `skills` abiertas. Las respuestas son simuladas solo con `VITE_MOCK_MODE=true` o sin ninguna clave. Reinicia `npm run dev` después de cambiar `.env`.
 
 > Las variables `VITE_*` quedan visibles en el navegador. No publiques en internet un build con claves reales; para la demo, corre en local.
 
@@ -50,7 +50,7 @@ VITE_USE_FIREBASE=false
 | Falla | Respaldo automático |
 | --- | --- |
 | OpenAI (`401`, `429`, error o timeout) | OpenRouter `prime-intellect/intellect-4:free` |
-| Fallan ambos proveedores | Respuesta simulada con aviso |
+| Fallan ambos proveedores | Aviso de error con botón **Reintentar** |
 | El modelo devuelve JSON sucio | `extractor.js` lo limpia; si no puede, arma la Skill con los mensajes del usuario |
 | Firestore caído o sin configurar | `localStorage` + `mockSkills.json` |
 | Sin internet | `VITE_MOCK_MODE=true` |

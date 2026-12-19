@@ -1,3 +1,5 @@
+import { History, Layers, MessageSquare, PanelLeft, Plus, X } from 'lucide-react'
+import { BRAND } from '../config/brand.js'
 import Mascot from './Mascot.jsx'
 
 export default function Sidebar({
@@ -10,33 +12,71 @@ export default function Sidebar({
   onNewChat,
   onOpenRoutines,
   onSelectChat,
+  collapsed,
+  onToggleCollapse,
+  simulated,
 }) {
+  const toggleLabel = collapsed ? 'Desplegar menú' : 'Colapsar menú'
+
   return (
     <>
       {open && <div className="sidebar-backdrop" onClick={onClose} aria-hidden="true" />}
-      <aside className={`sidebar ${open ? 'open' : ''}`} aria-label="Navegación principal">
+      <aside className={`sidebar ${open ? 'open' : ''} ${collapsed ? 'collapsed' : ''}`} aria-label="Navegación principal">
+        <div className="sidebar-brand">
+          <button
+            type="button"
+            className="brand-lockup"
+            onClick={() => {
+              onNewChat()
+              onClose()
+            }}
+            aria-label={`${BRAND.name}, ir a Nuevo chat`}
+          >
+            <img className="logo-mark" src={BRAND.symbolPath} alt="" />
+            <span className="brand-name">{BRAND.name}</span>
+          </button>
+          <button
+            type="button"
+            className="side-toggle collapse-btn"
+            onClick={onToggleCollapse}
+            aria-label={toggleLabel}
+            aria-expanded={!collapsed}
+            title={toggleLabel}
+          >
+            <PanelLeft size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+          <button type="button" className="side-toggle drawer-close" onClick={onClose} aria-label="Cerrar menú">
+            <X size={18} strokeWidth={1.5} aria-hidden="true" />
+          </button>
+        </div>
+
+        {simulated && <span className="status-pill" title="IA simulada">IA simulada</span>}
+
         <div className="sidebar-top">
           <button
             type="button"
             className="sidebar-action primary-nav"
+            title="Nuevo chat"
+            aria-label="Nuevo chat"
             onClick={() => {
               onNewChat()
               onClose()
             }}
           >
-            <img className="nav-icon" src="/assets/icons/navigation/plus.svg" alt="" aria-hidden="true" />
+            <Plus className="nav-icon" strokeWidth={1.5} aria-hidden="true" />
             <span>Nuevo chat</span>
           </button>
 
           <button
             type="button"
             className={`sidebar-action ${view === 'routines' ? 'active' : ''}`}
+            title="Rutinas"
             onClick={() => {
               onOpenRoutines()
               onClose()
             }}
           >
-            <img className="nav-icon" src="/assets/icons/navigation/skills.svg" alt="" aria-hidden="true" />
+            <Layers className="nav-icon" strokeWidth={1.5} aria-hidden="true" />
             <span>Rutinas</span>
             <span className="count-badge">{skillsCount}</span>
           </button>
@@ -44,7 +84,7 @@ export default function Sidebar({
 
         <div className="sidebar-section">
           <div className="sidebar-label">
-            <img className="nav-icon subtle" src="/assets/icons/navigation/history.svg" alt="" aria-hidden="true" />
+            <History className="nav-icon subtle" strokeWidth={1.5} aria-hidden="true" />
             <span>Historial</span>
           </div>
 
@@ -61,7 +101,7 @@ export default function Sidebar({
                     onClose()
                   }}
                 >
-                  <img className="nav-icon subtle" src="/assets/icons/navigation/chat.svg" alt="" aria-hidden="true" />
+                  <MessageSquare className="nav-icon subtle" strokeWidth={1.5} aria-hidden="true" />
                   <span className="history-copy">
                     <span className="history-title">{item.title}</span>
                     {item.preview && <small className="history-preview">{item.preview}</small>}

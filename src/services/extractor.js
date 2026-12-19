@@ -65,7 +65,9 @@ export async function extractSkill(messages) {
   let parsed = null
   let provider = null
   try {
-    const reply = await chat([...messages, { role: 'user', content: EXTRACT_PROMPT }])
+    // Para extraer el estilo no hace falta reenviar los adjuntos.
+    const history = messages.map(({ role, content }) => ({ role, content }))
+    const reply = await chat([...history, { role: 'user', content: EXTRACT_PROMPT }])
     provider = reply.provider
     if (reply.source === 'llm') parsed = parseSkillJson(reply.text)
   } catch (error) {

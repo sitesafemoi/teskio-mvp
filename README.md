@@ -75,9 +75,10 @@ Firestore: la colección es `skills`. Sin login, las reglas deben permitir lectu
 | PC 3 | Activa, sin acceso a GitHub | Branding y pitch; entrega los assets en `.zip` y PC 1 los integra |
 | PC 2 | Pendiente, en pausa | Sin tareas asignadas por ahora |
 
-## Modo proyección
+## Adjuntos y dictado
 
-Pulsa **Modo proyección** y luego **F11** (pantalla completa) para ganar altura. Ajustado para pantallas desde 1024×768 y 1280×720.
+- **Adjuntos:** hasta 3 por mensaje (8 MB cada uno), leídos en el navegador; no se guardan. Se envían a la IA las imágenes (solo a OpenAI) y los primeros 8000 caracteres de archivos de texto. De PDF, Word y similares solo va el nombre.
+- **Dictado:** usa Web Speech API (es-EC, con es-ES de respaldo). Necesita internet y permiso de micrófono, y el audio lo procesa el servicio del navegador. Transcribe sin enviar.
 
 ## Cronograma de cortes
 

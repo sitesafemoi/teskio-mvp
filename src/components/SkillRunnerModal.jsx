@@ -1,3 +1,4 @@
+import { Check, Copy, X } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import { buildSkillMessages } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
@@ -81,7 +82,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
 
   const copyLabel =
     copyState === 'copied'
-      ? '✓ Copiado'
+      ? 'Copiado'
       : copyState === 'failed'
         ? 'No se pudo copiar: selecciona el texto'
         : 'Copiar'
@@ -114,7 +115,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
             onClick={onClose}
             aria-label="Cerrar ventana"
           >
-            ✕
+            <X size={16} aria-hidden="true" />
           </button>
         </div>
 
@@ -166,6 +167,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
                 className={`secondary small copy-btn ${copyState === 'copied' ? 'copied' : ''}`}
                 onClick={copy}
               >
+                {copyState === 'copied' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                 {copyLabel}
               </button>
             </div>

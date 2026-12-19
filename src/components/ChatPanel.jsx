@@ -1,5 +1,8 @@
+import { ArrowRight, ArrowUp, Check, Mic, Paperclip, Sparkles, Square, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
+import { useDictation } from '../hooks/useDictation.js'
+import { ACCEPT, MAX_FILES, formatSize, readAttachment } from '../services/attachments.js'
 import Mascot from './Mascot.jsx'
 
 const ILLUSTRATIONS = [
@@ -30,6 +33,31 @@ const CHIPS = [
   { label: 'Sin primera persona', prompt: 'Evita la primera persona y usa un estilo impersonal.' },
 ]
 
+function Attachment({ file, onRemove }) {
+  return (
+    <div className="attachment">
+      {file.kind === 'image' ? (
+        <img src={file.dataUrl} alt="" />
+      ) : (
+        <span className="file-ext" aria-hidden="true">{file.ext || '?'}</span>
+      )}
+      <span className="attachment-info">
+        <strong title={file.name}>{file.name}</strong>
+        <small>
+          {formatSize(file.size)}
+          {file.kind === 'other' && ' · solo nombre'}
+          {file.truncated && ' · recortado'}
+        </small>
+      </span>
+      {onRemove && (
+        <button type="button" className="attachment-remove" onClick={onRemove} aria-label={`Quitar ${file.name}`}>
+          <X size={14} aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  )
+}
+
 export default function ChatPanel({
   messages,
   busy,
@@ -43,7 +71,21 @@ export default function ChatPanel({
 }) {
   const [draft, setDraft] = useState('')
   const list = useRef(null)
+  const picker = useRef(null)
+  const [files, setFiles] = useState([])
+  const [fileError, setFileError] = useState('')
+  const [reading, setReading] = useState(false)
+  const dictation = useDictation(setDraft)
   const isEmpty = messages.length === 0
+
+  // "Nuevo chat" limpia también lo que no se llegó a enviar.
+  useEffect(() => {
+    if (!isEmpty) return
+    dictation.stop()
+    setDraft('')
+    setFiles([])
+    setFileError('')
+  }, [isEmpty])
   const canCorrect = messages.some((message) => message.role === 'assistant')
   const saving = saveState?.status === 'saving'
   const saved = saveState?.status === 'saved'
@@ -61,9 +103,29 @@ export default function ChatPanel({
   function submit(event) {
     event?.preventDefault()
     const text = draft.trim()
-    if (!text || busy) return
+    if ((!text && !files.length) || busy || reading) return
+    dictation.stop()
+    dictation.clearError()
     setDraft('')
-    onSend(text)
+    setFiles([])
+    setFileError('')
+    onSend(text || 'Revisa el archivo adjunto.', files)
+  }
+
+  async function addFiles(event) {
+    const chosen = [...event.target.files]
+    event.target.value = '' // permite volver a elegir el mismo archivo
+    setFileError(chosen.length + files.length > MAX_FILES ? `Máximo ${MAX_FILES} archivos.` : '')
+    setReading(true)
+    for (const file of chosen.slice(0, MAX_FILES - files.length)) {
+      try {
+        const attachment = await readAttachment(file)
+        setFiles((current) => [...current, attachment])
+      } catch (error) {
+        setFileError(error.message)
+      }
+    }
+    setReading(false)
   }
 
   function handleKeyDown(event) {
@@ -106,7 +168,7 @@ export default function ChatPanel({
                 </span>
                 {onOpenRoutines && (
                   <button type="button" className="link-btn" onClick={onOpenRoutines}>
-                    Ver todas →
+                    Ver todas <ArrowRight size={14} aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -136,6 +198,13 @@ export default function ChatPanel({
               <div key={index} className={`msg ${message.role}`}>
                 <span className="msg-role">{message.role === 'user' ? 'Tú' : BRAND.name}</span>
                 <div className="msg-text">{message.content}</div>
+                {message.attachments && (
+                  <div className="attachments">
+                    {message.attachments.map((file) => (
+                      <Attachment key={file.id} file={file} />
+                    ))}
+                  </div>
+                )}
               </div>
             ))}
 
@@ -170,6 +239,17 @@ export default function ChatPanel({
         )}
 
         <form className="composer" onSubmit={submit}>
+          {files.length > 0 && (
+            <div className="attachments">
+              {files.map((file) => (
+                <Attachment
+                  key={file.id}
+                  file={file}
+                  onRemove={() => setFiles((current) => current.filter((item) => item.id !== file.id))}
+                />
+              ))}
+            </div>
+          )}
           <textarea
             rows={isEmpty ? 2 : 2}
             value={draft}
@@ -177,9 +257,43 @@ export default function ChatPanel({
             placeholder="Ej.: Hazme un informe sobre energías renovables"
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
+            readOnly={dictation.listening}
           />
+          {(fileError || dictation.error) && (
+            <p className="composer-note" role="alert">{fileError || dictation.error}</p>
+          )}
           <div className="composer-bar">
-            <small className="input-hint">Enter para enviar · Shift+Enter nueva línea</small>
+            <div className="composer-tools">
+              <input ref={picker} type="file" multiple accept={ACCEPT} onChange={addFiles} hidden />
+              <button
+                type="button"
+                className="icon-btn attach-btn"
+                onClick={() => picker.current.click()}
+                disabled={busy || reading || files.length >= MAX_FILES}
+                aria-label="Adjuntar archivos o fotos"
+                title="Adjuntar archivos o fotos"
+              >
+                <Paperclip size={18} strokeWidth={1.5} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className={`icon-btn mic-btn ${dictation.listening ? 'recording' : ''}`}
+                onClick={() => (dictation.listening ? dictation.stop() : dictation.start(draft))}
+                disabled={!dictation.supported || (busy && !dictation.listening)}
+                aria-pressed={dictation.listening}
+                aria-label={dictation.listening ? 'Detener dictado' : 'Dictar por voz'}
+                title={dictation.supported ? 'Dictar por voz (no envía solo)' : 'Este navegador no soporta dictado'}
+              >
+                {dictation.listening ? (
+                  <Square size={14} fill="currentColor" aria-hidden="true" />
+                ) : (
+                  <Mic size={18} strokeWidth={1.5} aria-hidden="true" />
+                )}
+              </button>
+              <small className="input-hint">
+                {dictation.listening ? 'Escuchando… pulsa detener para terminar' : 'Enter para enviar · Shift+Enter nueva línea'}
+              </small>
+            </div>
             <div className="actions">
               {!isEmpty && (
                 <button type="button" className="secondary small" onClick={onReset} disabled={busy}>
@@ -192,11 +306,11 @@ export default function ChatPanel({
                 onClick={onSave}
                 disabled={busy || isEmpty}
               >
-                <img className="btn-icon" src="/assets/illustrations/sparkle.svg" alt="" aria-hidden="true" />
-                {saving ? 'Guardando…' : saved ? '✓ Guardada' : 'Guardar en mi panel'}
+                {saved ? <Check size={15} aria-hidden="true" /> : <Sparkles size={15} strokeWidth={1.5} aria-hidden="true" />}
+                {saving ? 'Guardando…' : saved ? 'Guardada' : 'Guardar en mi panel'}
               </button>
-              <button type="submit" className="send-btn" disabled={busy || !draft.trim()}>
-                Enviar
+              <button type="submit" className="send-btn" disabled={busy || reading || (!draft.trim() && !files.length)} aria-label="Enviar" title="Enviar">
+                <ArrowUp size={18} strokeWidth={2.2} aria-hidden="true" />
               </button>
             </div>
           </div>

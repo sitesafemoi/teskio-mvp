@@ -1,17 +1,17 @@
 import { Menu } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
 import KioWizard from './components/KioWizard.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import SlidesPanel from './components/SlidesPanel.jsx'
-import SkillRunnerModal from './components/SkillRunnerModal.jsx'
 import SkillsGrid from './components/SkillsGrid.jsx'
 import { BRAND } from './config/brand.js'
 import mockChats from './data/mockChats.json'
-import { extractSkill } from './services/extractor.js'
+import { extractSkill, routinePrompt } from './services/extractor.js'
 import * as store from './services/firestore.js'
 import { chat, SIMULATED } from './services/llm.js'
-import { wantsSlides } from './utils/slides.js'
+import { isSlidesRoutine, wantsSlides } from './utils/slides.js'
+import { detectTheme } from './utils/themes.js'
 
 const CHAT_PROMPT = {
   role: 'system',
@@ -45,7 +45,8 @@ Elige el tipo según el contenido, varía y no repitas el mismo en dos láminas 
 export default function App() {
   const [messages, setMessages] = useState([])
   const [skills, setSkills] = useState([])
-  const [selected, setSelected] = useState(null)
+  const [routine, setRoutine] = useState(null) // Rutina activa en el chat
+  const [picked, setPicked] = useState(null) // paleta elegida en el visor
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [chatError, setChatError] = useState('')
@@ -57,6 +58,15 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
+  // Color: el elegido en el visor, el pedido en el chat, el de la Rutina o el base.
+  const requested = detectTheme(messages)
+  const routineTheme = routine && detectTheme([{ role: 'user', content: routine.rules.join('. ') }])
+  const theme = picked ?? requested ?? routineTheme ?? 'verde'
+  useEffect(() => setPicked(null), [requested])
+
+  // Al cambiar de chat se descarta la respuesta que siga en camino.
+  const request = useRef(0)
+
   async function refresh() {
     setSkills(await store.getSkills())
   }
@@ -66,6 +76,7 @@ export default function App() {
   }, [])
 
   async function ask(history) {
+    const id = ++request.current
     setView('chat')
     setMessages(history)
     setChatError('')
@@ -73,34 +84,38 @@ export default function App() {
     setSaveState(null)
     setBusy(true)
     try {
-      const slides = wantsSlides(history)
-      const system = slides ? { ...CHAT_PROMPT, content: CHAT_PROMPT.content + SLIDES_PROMPT } : CHAT_PROMPT
-      const reply = await chat([system, ...history], { slides })
+      const slides = isSlidesRoutine(routine) || wantsSlides(history)
+      const content = CHAT_PROMPT.content + (slides ? SLIDES_PROMPT : '') + (routine ? routinePrompt(routine) : '')
+      const reply = await chat([{ role: 'system', content }, ...history], { slides })
+      if (id !== request.current) return
       setMessages([...history, { role: 'assistant', content: reply.text }])
     } catch (error) {
+      if (id !== request.current) return
       setChatError(error.message)
     }
     setBusy(false)
   }
 
   async function save() {
+    const id = request.current
     setBusy(true)
     setNotice('')
     setSaveState({ status: 'saving', text: 'Guardando tu Rutina…' })
     try {
-      const { skill, usedFallback } = await extractSkill(messages)
+      const { skill, usedFallback } = await extractSkill(messages, { theme, routine })
       await store.saveSkill(skill)
       await refresh()
+      if (id !== request.current) return
       setSaveState({
         status: 'saved',
         id: skill.id,
         text: `"${skill.name}" guardada en tus Rutinas${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
       })
     } catch (error) {
+      if (id !== request.current) return
       setSaveState({ status: 'error', text: `No se pudo guardar: ${error.message}` })
-    } finally {
-      setBusy(false)
     }
+    setBusy(false)
   }
 
   async function createRoutine(draft) {
@@ -131,6 +146,10 @@ export default function App() {
   }
 
   function reset() {
+    request.current++
+    setBusy(false)
+    setRoutine(null)
+    setPicked(null)
     setView('chat')
     setActiveChatId(null)
     setMessages([])
@@ -140,14 +159,16 @@ export default function App() {
   }
 
   function selectChat(item) {
-    setView('chat')
+    reset()
     setActiveChatId(item.id)
     setMessages(item.messages)
-    setNotice('')
-    setChatError('')
-    setSaveState(null)
   }
 
+  /** Abre un chat nuevo con la Rutina cargada. */
+  function activateRoutine(skill) {
+    reset()
+    setRoutine(skill)
+  }
 
   return (
     <div className="app-shell">
@@ -193,13 +214,16 @@ export default function App() {
               messages={messages}
               busy={busy}
               saveState={saveState}
+              routine={routine}
+              onClearRoutine={() => setRoutine(null)}
+              onUseSaved={() => activateRoutine(skills.find((skill) => skill.id === saveState.id))}
               recentSkills={skills}
               onSend={(text, attachments) =>
                 ask([...messages, { role: 'user', content: text, ...(attachments?.length && { attachments }) }])
               }
               onSave={save}
               onReset={reset}
-              onSelectSkill={setSelected}
+              onSelectSkill={activateRoutine}
               onOpenRoutines={() => setView('routines')}
               onGuide={() => {
                 setWizardId(null)
@@ -214,7 +238,7 @@ export default function App() {
                 setWizardId(null)
                 setWizardOpen(true)
               }}
-              onSelect={setSelected}
+              onSelect={activateRoutine}
               onDuplicate={duplicate}
               onDelete={remove}
               onLoadDemo={loadDemo}
@@ -233,19 +257,20 @@ export default function App() {
           onSave={createRoutine}
           onRun={(skill) => {
             closeWizard()
-            setView('routines')
-            setSelected(skill)
+            activateRoutine(skill)
           }}
         />
       )}
 
-      {view === 'chat' && <SlidesPanel
+      {view === 'chat' && (
+        <SlidesPanel
           messages={messages}
           busy={busy}
+          theme={theme}
+          onPickTheme={setPicked}
           onSend={(text) => ask([...messages, { role: 'user', content: text }])}
-        />}
-
-      {selected && <SkillRunnerModal skill={selected} onClose={() => setSelected(null)} />}
+        />
+      )}
     </div>
   )
 }

@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Paperclip, Play, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { formatSize, readAttachment } from '../services/attachments.js'
-import { buildSkillMessages } from '../services/extractor.js'
+import { routinePrompt } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
 import Mascot from './Mascot.jsx'
 
@@ -162,7 +162,7 @@ export default function KioWizard({ onClose, onSave, onRun }) {
             <div className="actions">
               <button type="button" className="secondary" onClick={onClose}>Ver en Rutinas</button>
               <button type="button" className="with-icon" onClick={() => onRun(saved)}>
-                <Play size={15} aria-hidden="true" /> Ejecutar ahora
+                <Play size={15} aria-hidden="true" /> Usar en el chat
               </button>
             </div>
           </>
@@ -233,7 +233,7 @@ export default function KioWizard({ onClose, onSave, onRun }) {
                   <input type="text" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} placeholder={`${category.label} con Kio`} />
                 </label>
                 <p className="field-label">Vista previa de las instrucciones</p>
-                <pre className="wizard-preview">{buildSkillMessages(draft, '')[0].content}</pre>
+                <pre className="wizard-preview">{routinePrompt(draft).trim()}</pre>
               </>
             )}
 

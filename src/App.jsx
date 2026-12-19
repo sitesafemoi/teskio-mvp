@@ -14,7 +14,7 @@ import { chat, SIMULATED } from './services/llm.js'
 
 const CHAT_PROMPT = {
   role: 'system',
-  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #. Si preparas diapositivas, usa para cada una "Diapositiva N: título", viñetas con "- " y una línea "Notas del orador: ...".`,
+  content: `Eres ${BRAND.name}, asistente para estudiantes universitarios. Responde en español y entrega directamente la tarea pedida. Cuando el usuario corrija tono, estructura o formato, devuelve la versión completa corregida y mantén las correcciones anteriores. Escribe en texto plano: sin símbolos de Markdown como ** o #. Si preparas diapositivas, usa para cada una "Diapositiva N: título", viñetas con "- " y una línea "Notas del orador: ...". Genera las diapositivas de una vez, sin preguntar antes por colores ni detalles; el visor aplica los colores pedidos. No inventes nombres, NRC, fechas ni docentes.`,
 }
 
 export default function App() {
@@ -212,7 +212,11 @@ export default function App() {
         />
       )}
 
-      {view === 'chat' && <SlidesPanel messages={messages} />}
+      {view === 'chat' && <SlidesPanel
+          messages={messages}
+          busy={busy}
+          onSend={(text) => ask([...messages, { role: 'user', content: text }])}
+        />}
 
       {selected && <SkillRunnerModal skill={selected} onClose={() => setSelected(null)} />}
     </div>

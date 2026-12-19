@@ -326,11 +326,6 @@ textarea::placeholder {
   color: #f6f4fb;
 }
 
-.brand-cap {
-  font-size: 1.05rem;
-  line-height: 1;
-}
-
 .banner.status-pill {
   margin: 0;
   padding: 0.25rem 0.68rem;
@@ -340,24 +335,6 @@ textarea::placeholder {
   background: rgba(59, 130, 246, 0.16);
   border: 1px solid rgba(147, 197, 253, 0.28);
   border-radius: 999px;
-}
-
-.projection-toggle {
-  margin-left: auto;
-  white-space: nowrap;
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-  background: #f8fafc;
-  color: #111827;
-  font-size: 0.85rem;
-  font-weight: 800;
-  border: 2px solid #f8fafc;
-}
-
-.projection-toggle:hover:not(:disabled) {
-  background: var(--teskio-gold);
-  border-color: var(--teskio-gold);
-  color: #1f1630;
 }
 
 .notice {
@@ -1119,11 +1096,12 @@ details pre {
 
 /* Responsive */
 @media (max-width: 860px) {
-  .menu-toggle {
+
+.menu-toggle {
     display: inline-flex;
   }
 
-  .sidebar {
+.sidebar {
     position: fixed;
     top: 0;
     left: 0;
@@ -1133,11 +1111,11 @@ details pre {
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
   }
 
-  .sidebar.open {
+.sidebar.open {
     transform: translateX(0);
   }
 
-  .sidebar-backdrop {
+.sidebar-backdrop {
     display: block;
     position: fixed;
     inset: 0;
@@ -1145,168 +1123,33 @@ details pre {
     z-index: 25;
   }
 
-  .recent-grid {
+.recent-grid {
     grid-template-columns: 1fr;
   }
 
-  .banner.status-pill {
+.banner.status-pill {
     display: none;
   }
 
-  .input-hint {
+.input-hint {
     display: none;
   }
+
 }
 
-/* Modo proyección: alto contraste blanco/negro y compacto (preserva PR #2). */
-html.projection {
-  font-size: 20px;
-}
-
-html.projection body,
-html.projection .app-shell,
-html.projection .app-main,
-html.projection .composer-dock {
-  background: #fff;
-  color: #000;
-}
-
-html.projection .sidebar {
-  background: #f5f3fa;
-  border-right: 2px solid var(--teskio-primary-dark);
-}
-
-html.projection .sidebar-action,
-html.projection .history-item,
-html.projection .brand-name,
-html.projection .sidebar-footer strong {
-  color: #000;
-}
-
-html.projection .nav-icon {
-  filter: none;
-}
-
-html.projection .app-header {
-  background: #fff;
-  border-bottom: 2px solid var(--teskio-primary-dark);
-  padding-block: 0.45rem;
-}
-
-html.projection .projection-toggle {
-  background: #000;
-  color: #fff;
-  border-color: #000;
-}
-
-html.projection .mascot {
-  height: 3rem;
-  width: 3rem;
-}
-
-html.projection .logo,
-html.projection .logo-mark {
-  height: 2rem;
-  width: 2rem;
-}
-
-html.projection .banner {
-  margin-bottom: 0.4rem;
-  padding-block: 0.1rem;
-  color: #0f172a;
-  background: #e0f2fe;
-  border-color: #0284c7;
-}
-
-html.projection .panel,
-html.projection .card,
-html.projection .routine-compact,
-html.projection .composer,
-html.projection .msg.assistant,
-html.projection .result {
-  background: #fff;
-  color: #000;
-  border: 2px solid var(--teskio-primary-dark);
-  box-shadow: none;
-}
-
-html.projection .msg.user {
-  background: var(--teskio-lavender);
-  color: #000;
-  border: 2px solid var(--teskio-primary-dark);
-}
-
-html.projection .welcome-title {
-  background: none;
-  color: #1f1235;
-}
-
-html.projection .welcome-subtitle,
-html.projection .skill-tone,
-html.projection .panel-subtitle,
-html.projection .history-preview,
-html.projection .msg-role,
-html.projection .chips-label {
-  color: #2f2345;
-}
-
-html.projection .mascot-hero {
-  height: 5rem;
-  width: 5rem;
-  filter: none;
-}
-
-html.projection .messages {
-  max-height: 36vh;
-  min-height: 8rem;
-}
-
-html.projection .panel form textarea,
-html.projection .composer textarea {
-  height: 3.4rem;
-  color: #000;
-  background: #fff;
-}
-
-html.projection .input-hint {
-  display: none;
-}
-
-html.projection .grid {
-  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
-}
-
-html.projection .modal {
-  width: min(1100px, 100%);
-  border: 2px solid var(--teskio-primary-dark);
-}
-
-html.projection .badge.openai {
-  background: #dcfce7;
-  color: #14532d;
-  border-color: #166534;
-}
-
-html.projection .badge.openrouter {
-  background: var(--teskio-lavender);
-  color: #2e1065;
-  border-color: var(--teskio-primary-dark);
-}
-
-html.projection .badge.mock {
-  background: #fef3c7;
-  color: #78350f;
-  border-color: #b45309;
-}
-
-html.projection button.secondary {
-  background: var(--teskio-lavender);
-  color: #000;
-  border-color: var(--teskio-primary-dark);
-}
-
-html.projection button.chip {
-  background: #fff;
-  color: #000;
-  border-color: var(--teskio-primary-dark);
-}
+/* Adjuntos y dictado */
+.attachments { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.4rem; }
+.attachment { display: flex; align-items: center; gap: 0.45rem; max-width: 15rem; padding: 0.3rem 0.5rem; border: 1px solid var(--teskio-border-strong); border-radius: 12px; background: var(--teskio-surface); color: var(--teskio-text); font-size: 0.76rem; }
+.attachment img, .attachment .file-ext { width: 2.2rem; height: 2.2rem; flex: none; border-radius: 8px; object-fit: cover; }
+.attachment .file-ext { display: grid; place-items: center; background: var(--teskio-accent-soft); font-weight: 800; font-size: 0.65rem; text-transform: uppercase; }
+.attachment-info { display: flex; flex-direction: column; min-width: 0; }
+.attachment-info strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.attachment-info small { color: var(--teskio-muted); }
+.msg.user .attachment { background: rgba(0, 0, 0, 0.25); color: #f8f5ff; }
+.msg.user .attachment small { color: #dfd0f6; }
+.msg .attachments { margin: 0.45rem 0 0; }
+button.attachment-remove { padding: 0 0.3rem; background: none; color: var(--teskio-muted); }
+button.icon-btn { width: 2.2rem; height: 2.2rem; padding: 0; border-radius: 999px; background: transparent; border: 1px solid var(--teskio-border-strong); color: var(--teskio-text); }
+button.icon-btn.recording { background: #b91c1c; border-color: #f87171; color: #fff; animation: pulse 1.2s ease-in-out infinite; }
+.composer-tools { display: flex; align-items: center; gap: 0.4rem; }
+.composer-note { margin: 0.3rem 0.4rem 0; font-size: 0.76rem; color: var(--teskio-gold); }

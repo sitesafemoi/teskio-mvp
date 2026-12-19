@@ -23,14 +23,9 @@ export default function App() {
   const [chatError, setChatError] = useState('')
   const [localMode, setLocalMode] = useState(store.isLocalMode())
   const [saveState, setSaveState] = useState(null)
-  const [projection, setProjection] = useState(false)
   const [view, setView] = useState('chat')
   const [activeChatId, setActiveChatId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
-
-  useEffect(() => {
-    document.documentElement.classList.toggle('projection', projection)
-  }, [projection])
 
   async function refresh() {
     setSkills(await store.getSkills())
@@ -144,21 +139,12 @@ export default function App() {
           <button type="button" className="brand-lockup" onClick={reset} aria-label={`${BRAND.name}, ir a Nuevo chat`}>
             <img className="logo-mark" src={BRAND.symbolPath} alt="" />
             <span className="brand-name">{BRAND.name}</span>
-            <span className="brand-cap" aria-hidden="true">🎓</span>
           </button>
 
           {modes.length > 0 && (
             <span className="banner status-pill">{modes.join(' · ')}</span>
           )}
 
-          <button
-            type="button"
-            className="projection-toggle"
-            aria-pressed={projection}
-            onClick={() => setProjection((on) => !on)}
-          >
-            {projection ? 'Salir de proyección' : 'Modo proyección'}
-          </button>
         </header>
 
         {notice && <p className="notice" role="status">{notice}</p>}
@@ -178,7 +164,9 @@ export default function App() {
               busy={busy}
               saveState={saveState}
               recentSkills={skills}
-              onSend={(text) => ask([...messages, { role: 'user', content: text }])}
+              onSend={(text, attachments) =>
+                ask([...messages, { role: 'user', content: text, ...(attachments?.length && { attachments }) }])
+              }
               onSave={save}
               onReset={reset}
               onSelectSkill={setSelected}

@@ -1,7 +1,9 @@
-import { Check, Copy, X } from 'lucide-react'
-import { useEffect, useId, useState } from 'react'
+import { Check, Copy, Paperclip, X } from 'lucide-react'
+import { useEffect, useId, useRef, useState } from 'react'
+import { ACCEPT, MAX_FILES, pendingAttachment, readAttachment } from '../services/attachments.js'
 import { buildSkillMessages } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
+import { Attachment } from './ChatPanel.jsx'
 import Mascot from './Mascot.jsx'
 
 const ORIGINS = {
@@ -37,7 +39,29 @@ export default function SkillRunnerModal({ skill, onClose }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [copyState, setCopyState] = useState('idle')
+  const [files, setFiles] = useState([])
+  const [fileError, setFileError] = useState('')
+  const picker = useRef(null)
   const titleId = useId()
+  const reading = files.some((file) => file.kind === 'loading')
+  const canRun = !busy && !reading && Boolean(input.trim() || files.length)
+
+  async function addFiles(event) {
+    const chosen = [...event.target.files]
+    event.target.value = '' // permite volver a elegir el mismo archivo
+    setFileError(chosen.length + files.length > MAX_FILES ? `Máximo ${MAX_FILES} archivos.` : '')
+    for (const file of chosen.slice(0, MAX_FILES - files.length)) {
+      const pending = pendingAttachment(file)
+      setFiles((current) => [...current, pending])
+      try {
+        const attachment = await readAttachment(file)
+        setFiles((current) => current.map((item) => (item.id === pending.id ? { ...attachment, id: pending.id } : item)))
+      } catch (failure) {
+        setFiles((current) => current.filter((item) => item.id !== pending.id))
+        setFileError(failure.message)
+      }
+    }
+  }
 
   useEffect(() => {
     function onKeyDown(event) {
@@ -54,14 +78,15 @@ export default function SkillRunnerModal({ skill, onClose }) {
   }, [copyState])
 
   async function run() {
-    const text = input.trim()
-    if (!text || busy) return
+    if (!canRun) return
+    const text = input.trim() || 'Aplica la Rutina al contenido del archivo adjunto.'
     setBusy(true)
     setError('')
     setResult(null)
     setCopyState('idle')
     try {
-      setResult(await chat(buildSkillMessages(skill, text)))
+      const [system, request] = buildSkillMessages(skill, text)
+      setResult(await chat([system, { ...request, attachments: files }]))
     } catch (failure) {
       setError(failure.message)
     }
@@ -131,11 +156,38 @@ export default function SkillRunnerModal({ skill, onClose }) {
           onKeyDown={handleKeyDown}
           autoFocus
         />
+        <input ref={picker} type="file" multiple accept={ACCEPT} onChange={addFiles} hidden />
+        <button
+          type="button"
+          className="secondary small with-icon"
+          style={{ alignSelf: 'flex-start', marginTop: '0.5rem' }}
+          onClick={() => picker.current.click()}
+          disabled={busy || reading || files.length >= MAX_FILES}
+        >
+          <Paperclip size={15} strokeWidth={1.5} aria-hidden="true" /> Adjuntar archivos o fotos
+        </button>
+        {files.length > 0 && (
+          <div className="attachments" style={{ marginTop: '0.5rem' }}>
+            {files.map((file) => (
+              <Attachment
+                key={file.id}
+                file={file}
+                onRemove={() => setFiles((current) => current.filter((item) => item.id !== file.id))}
+              />
+            ))}
+          </div>
+        )}
+        {files.some((file) => file.kind === 'scanned' || file.kind === 'other') && (
+          <p className="composer-note" role="alert">
+            Hay un archivo sin texto legible (por ejemplo, un PDF escaneado). Pega el contenido o sube una imagen.
+          </p>
+        )}
+        {fileError && <p className="composer-note" role="alert">{fileError}</p>}
         <div className="form-foot">
           <small className="input-hint">Ctrl+Enter para ejecutar · Esc para cerrar</small>
           <div className="actions">
             <button type="button" className="secondary" onClick={onClose}>Cerrar</button>
-            <button type="button" onClick={run} disabled={busy || !input.trim()}>
+            <button type="button" onClick={run} disabled={!canRun}>
               {busy ? 'Ejecutando…' : 'Ejecutar'}
             </button>
           </div>
@@ -150,7 +202,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
         {error && (
           <div className="notice modal-error" role="alert">
             <span>La IA no respondió: {error}</span>
-            <button type="button" className="secondary small" disabled={busy || !input.trim()} onClick={run}>
+            <button type="button" className="secondary small" disabled={!canRun} onClick={run}>
               Reintentar
             </button>
           </div>

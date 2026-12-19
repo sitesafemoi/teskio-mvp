@@ -99,8 +99,9 @@ textarea::placeholder {
 /* App Shell */
 .app-shell {
   display: flex;
-  min-height: 100vh;
-  height: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--teskio-bg);
 }
 
@@ -277,19 +278,6 @@ textarea::placeholder {
   overflow-y: auto;
 }
 
-/* Header */
-.app-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.7rem 1.25rem;
-  background: rgba(19, 19, 20, 0.92);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--teskio-border);
-}
 
 .menu-toggle {
   display: none;
@@ -323,17 +311,6 @@ textarea::placeholder {
   font-weight: 800;
   letter-spacing: -0.02em;
   color: #f6f4fb;
-}
-
-.banner.status-pill {
-  margin: 0;
-  padding: 0.25rem 0.68rem;
-  font-size: 0.76rem;
-  font-weight: 600;
-  color: #dbeafe;
-  background: rgba(59, 130, 246, 0.16);
-  border: 1px solid rgba(147, 197, 253, 0.28);
-  border-radius: 999px;
 }
 
 .notice {
@@ -577,7 +554,7 @@ button.chip:hover:not(:disabled) {
 .messages {
   flex: 1;
   min-height: 16rem;
-  max-height: calc(100vh - 240px);
+  max-height: calc(100vh - 180px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -1126,10 +1103,6 @@ details pre {
     grid-template-columns: 1fr;
   }
 
-.banner.status-pill {
-    display: none;
-  }
-
 .input-hint {
     display: none;
   }
@@ -1155,9 +1128,32 @@ button.icon-btn.recording { background: #b91c1c; border-color: #f87171; color: #
 
 /* Controles con iconos */
 button.icon-btn, button.send-btn, button.modal-close, button.menu-toggle, button.attachment-remove, button.save-btn, button.copy-btn, button.link-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; }
-button.menu-toggle { display: none; }
-@media (max-width: 860px) { button.menu-toggle { display: inline-flex; } }
 button.icon-btn { border-color: transparent; color: var(--teskio-muted); }
 button.icon-btn:hover:not(:disabled) { background: var(--teskio-surface-hover); color: var(--teskio-text); }
 button.icon-btn.recording, button.icon-btn.recording:hover { background: #b91c1c; color: #fff; }
 button.send-btn { width: 2.2rem; height: 2.2rem; padding: 0; }
+
+/* Marca y colapso dentro del menú lateral */
+.sidebar { overflow: hidden; transition: width 0.2s ease; }
+.sidebar-brand { display: flex; align-items: center; justify-content: space-between; gap: 0.4rem; }
+button.side-toggle { display: inline-flex; flex: none; padding: 0.45rem; border-radius: 999px; background: transparent; color: var(--teskio-muted); }
+button.side-toggle:hover:not(:disabled) { background: var(--teskio-surface-raised); color: var(--teskio-text); }
+button.drawer-close, button.menu-toggle { display: none; }
+.status-pill { align-self: flex-start; padding: 0.2rem 0.65rem; border-radius: 999px; font-size: 0.74rem; font-weight: 600; white-space: nowrap; color: var(--teskio-gold); border: 1px solid var(--teskio-border-strong); }
+
+@media (min-width: 861px) {
+  .sidebar.collapsed { width: 4.25rem; padding-inline: 0.6rem; }
+  .sidebar.collapsed .brand-lockup,
+  .sidebar.collapsed .sidebar-section,
+  .sidebar.collapsed .sidebar-footer,
+  .sidebar.collapsed .status-pill,
+  .sidebar.collapsed .sidebar-action span { display: none; }
+  .sidebar.collapsed .sidebar-brand { justify-content: center; }
+  .sidebar.collapsed .sidebar-action { justify-content: center; padding-inline: 0; }
+}
+
+@media (max-width: 860px) {
+  button.collapse-btn { display: none; }
+  button.drawer-close { display: inline-flex; }
+  button.menu-toggle { display: inline-flex; align-self: flex-start; flex: none; margin: 0.6rem 0.75rem 0; padding: 0.45rem; }
+}

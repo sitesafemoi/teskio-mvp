@@ -26,6 +26,7 @@ export default function App() {
   const [view, setView] = useState('chat')
   const [activeChatId, setActiveChatId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
   async function refresh() {
     setSkills(await store.getSkills())
@@ -114,31 +115,24 @@ export default function App() {
         activeChatId={activeChatId}
         open={sidebarOpen}
         onClose={() => setSidebarOpen(false)}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((value) => !value)}
+        simulated={SIMULATED}
         onNewChat={reset}
         onOpenRoutines={() => setView('routines')}
         onSelectChat={selectChat}
       />
 
       <div className="app-main">
-        <header className="app-header">
-          <button
-            type="button"
-            className="secondary small menu-toggle"
-            aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
-            aria-expanded={sidebarOpen}
-            onClick={() => setSidebarOpen((open) => !open)}
-          >
-            <Menu size={18} aria-hidden="true" />
-          </button>
-
-          <button type="button" className="brand-lockup" onClick={reset} aria-label={`${BRAND.name}, ir a Nuevo chat`}>
-            <img className="logo-mark" src={BRAND.symbolPath} alt="" />
-            <span className="brand-name">{BRAND.name}</span>
-          </button>
-
-          {SIMULATED && <span className="banner status-pill">IA simulada</span>}
-
-        </header>
+        <button
+          type="button"
+          className="secondary menu-toggle"
+          aria-label="Abrir menú"
+          aria-expanded={sidebarOpen}
+          onClick={() => setSidebarOpen(true)}
+        >
+          <Menu size={18} aria-hidden="true" />
+        </button>
 
         {notice && <p className="notice" role="status">{notice}</p>}
         {chatError && (

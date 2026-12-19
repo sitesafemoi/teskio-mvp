@@ -1219,7 +1219,7 @@ button.kio-bubble.compact { width: 5rem; }
 }
 
 /* Vista previa de diapositivas */
-.slides-panel { width: 20rem; flex: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; overflow-y: auto; background: var(--teskio-sidebar); border-left: 1px solid var(--teskio-border); }
+.slides-panel { width: 24rem; flex: none; display: flex; flex-direction: column; gap: 0.75rem; padding: 0.9rem; overflow-y: auto; background: var(--teskio-sidebar); border-left: 1px solid var(--teskio-border); }
 .slides-head, .slides-nav { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 button.slides-icon { display: inline-flex; padding: 0.4rem; border-radius: 999px; background: transparent; color: var(--teskio-text); }
 button.slides-icon:hover:not(:disabled) { background: var(--teskio-surface-hover); }
@@ -1230,7 +1230,13 @@ button.slides-icon:hover:not(:disabled) { background: var(--teskio-surface-hover
 .slide-notes { padding: 0.7rem 0.8rem; border-radius: 12px; border: 1px dashed var(--teskio-border-strong); font-size: 0.8rem; }
 .slide-notes p { margin: 0.3rem 0 0; }
 button.slides-open { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 22; display: inline-flex; align-items: center; gap: 0.4rem; border-radius: 999px; font-size: 0.82rem; }
-.app-shell:has(.slides-panel) .kio-bubble { right: 20.5rem; }
+.app-shell:has(.slides-panel) .kio-bubble { right: 24.5rem; }
 @media (max-width: 1100px) {
-  .slides-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 35; width: min(20rem, 90vw); }
+  .slides-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 35; width: min(24rem, 92vw); }
 }
+
+/* La lámina se dibuja a 1920x1080 y se escala al ancho del panel. */
+.slide-preview { container-type: inline-size; position: relative; flex: none; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 10px; border: 1px solid var(--teskio-border-strong); }
+.slide-preview iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; transform: scale(tan(atan2(100cqw, 1920px))); }
+.slides-export { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.slides-export button { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; flex: 1; font-size: 0.84rem; }

@@ -1,5 +1,6 @@
 const HEADER = /^(?:diapositiva|slide|l[áa]mina)\s*(\d+)\s*(?:[:.)\-–—]\s*(.*))?$/i
 const NOTES = /^(?:notas?(?:\s+del\s+(?:orador|presentador|expositor))?|speaker\s+notes?)\s*:\s*(.*)$/i
+const BULLET = /^(?:[-•*]|\d+[.)])\s+/
 
 // Quita adornos de Markdown por si el modelo los incluye.
 const clean = (line) => line.replace(/\*\*|__/g, '').replace(/^\s*#+\s*/, '').trim()
@@ -8,30 +9,35 @@ const clean = (line) => line.replace(/\*\*|__/g, '').replace(/^\s*#+\s*/, '').tr
 export function parseSlides(text = '') {
   const slides = []
   let current = null
-  let inNotes = false
+  let mode = 'body' // body | notes | closed
   for (const raw of text.split('\n')) {
     const line = clean(raw)
-    if (!line || /^[-=_]{3,}$/.test(line)) continue
     const header = line.match(HEADER)
     if (header) {
       current = { number: Number(header[1]), title: header[2]?.trim() ?? '', points: [], notes: '' }
       slides.push(current)
-      inNotes = false
+      mode = 'body'
       continue
     }
     if (!current) continue
+    if (!line || /^[-=_]{3,}$/.test(line)) {
+      // Una línea en blanco cierra las notas: lo que siga suelto no es de la lámina.
+      if (mode === 'notes' && current.notes) mode = 'closed'
+      continue
+    }
     const notes = line.match(NOTES)
     if (notes) {
-      inNotes = true
+      mode = 'notes'
       current.notes = notes[1]
-    } else if (inNotes) {
+    } else if (BULLET.test(line)) {
+      mode = 'body'
+      current.points.push(line.replace(BULLET, ''))
+    } else if (mode === 'notes') {
       current.notes = `${current.notes} ${line}`.trim()
-    } else if (/^t[íi]tulo\s*:/i.test(line)) {
-      current.title = line.replace(/^[^:]+:\s*/, '')
-    } else if (!current.title) {
-      current.title = line
-    } else {
-      current.points.push(line.replace(/^(?:[-•*]|\d+[.)])\s*/, ''))
+    } else if (mode === 'body') {
+      if (/^t[íi]tulo\s*:/i.test(line)) current.title = line.replace(/^[^:]+:\s*/, '')
+      else if (!current.title) current.title = line
+      else current.points.push(line)
     }
   }
   return slides

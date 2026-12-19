@@ -1,5 +1,7 @@
-import { ChevronLeft, ChevronRight, PanelRightClose, Presentation } from 'lucide-react'
+import { ChevronLeft, ChevronRight, FileCode, FileDown, PanelRightClose, Presentation } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
+import { previewDoc } from '../utils/deck.js'
+import { downloadHtml, downloadPptx } from '../utils/exportDeck.js'
 import { findSlides } from '../utils/slides.js'
 
 /** Vista previa lateral; no se muestra si no hay diapositivas. */
@@ -7,6 +9,21 @@ export default function SlidesPanel({ messages }) {
   const slides = useMemo(() => findSlides(messages), [messages])
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(() => window.innerWidth > 1100)
+
+  const [exporting, setExporting] = useState(false)
+  const [exportError, setExportError] = useState('')
+
+  async function exportPptx() {
+    setExporting(true)
+    setExportError('')
+    try {
+      await downloadPptx(slides)
+    } catch (error) {
+      console.warn('No se pudo crear el PPTX:', error)
+      setExportError('No se pudo crear el PPTX. Usa "Descargar HTML".')
+    }
+    setExporting(false)
+  }
 
   // Una respuesta nueva vuelve a la primera diapositiva.
   useEffect(() => setIndex(0), [slides])
@@ -33,15 +50,9 @@ export default function SlidesPanel({ messages }) {
         </button>
       </div>
 
-      <article className="slide-card">
-        <small>Diapositiva {slide.number}</small>
-        <h3>{slide.title || 'Sin título'}</h3>
-        <ul>
-          {slide.points.map((point, i) => (
-            <li key={i}>{point}</li>
-          ))}
-        </ul>
-      </article>
+      <div className="slide-preview">
+        <iframe title={`Diapositiva ${slide.number}`} sandbox="" srcDoc={previewDoc(slide, position, slides.length)} />
+      </div>
 
       {slide.notes && (
         <div className="slide-notes">
@@ -59,6 +70,15 @@ export default function SlidesPanel({ messages }) {
           <ChevronRight size={18} aria-hidden="true" />
         </button>
       </div>
+      <div className="slides-export">
+        <button type="button" onClick={() => downloadHtml(slides)}>
+          <FileCode size={16} aria-hidden="true" /> Descargar HTML
+        </button>
+        <button type="button" className="secondary" onClick={exportPptx} disabled={exporting}>
+          <FileDown size={16} aria-hidden="true" /> {exporting ? 'Creando…' : 'Exportar PPTX'}
+        </button>
+      </div>
+      {exportError && <p className="composer-note" role="alert">{exportError}</p>}
     </aside>
   )
 }

@@ -1166,3 +1166,16 @@ button.model-trigger:hover:not(:disabled), button.model-trigger[aria-expanded="t
 button.model-option { display: grid; grid-template-columns: 1fr auto 1rem; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; border-radius: 10px; background: transparent; color: var(--teskio-text); text-align: left; font-size: 0.86rem; }
 button.model-option:hover:not(:disabled) { background: var(--teskio-surface-hover); }
 button.model-option small { color: var(--teskio-muted); font-size: 0.74rem; }
+
+/* Asistente guiado de Kio */
+button.with-icon, button.kio-guide { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; }
+button.kio-guide { padding: 0.35rem 1rem 0.35rem 0.5rem; border-radius: 999px; background: var(--teskio-accent-soft); border: 1px solid var(--teskio-accent); color: var(--teskio-text); font-weight: 700; }
+.kio-guide img, .kio-guide .kio-btn { width: 2rem; height: 2rem; object-fit: contain; }
+.kio-wizard { width: 4.5rem; height: 4.5rem; object-fit: contain; flex: none; }
+.wizard { display: flex; flex-direction: column; gap: 0.7rem; }
+.wizard-question { display: block; margin: 0; font-weight: 700; }
+.wizard-choices button.chip[aria-pressed="true"] { background: var(--teskio-primary); border-color: var(--teskio-accent); color: #fff; }
+.wizard-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.wizard input[type="number"], .wizard input[type="text"] { display: block; width: 100%; margin-top: 0.3rem; padding: 0.55rem 0.7rem; font: inherit; border-radius: 10px; border: 1px solid var(--teskio-border-strong); background: var(--teskio-bg); color: var(--teskio-text); }
+.wizard-hint { margin: 0; font-size: 0.82rem; color: var(--teskio-muted); }
+.wizard-preview { margin: 0; max-height: 12rem; overflow: auto; white-space: pre-wrap; padding: 0.8rem; border-radius: 10px; background: var(--teskio-bg); border: 1px solid var(--teskio-border); font: inherit; font-size: 0.82rem; }

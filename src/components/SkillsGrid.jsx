@@ -14,7 +14,7 @@ function illustrationFor(skill) {
   return `/assets/illustrations/skills/${match?.[1] ?? 'reports'}.svg`
 }
 
-export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate, onDelete, onLoadDemo }) {
+export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate, onDelete, onLoadDemo, onGuide }) {
   return (
     <section className="panel routines-panel" aria-label="Panel de Rutinas guardadas">
       <div className="panel-head">
@@ -28,9 +28,15 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
             <p className="panel-subtitle">Reutiliza tus formatos guardados en un clic con cualquier tema nuevo.</p>
           </div>
         </div>
-        <button type="button" className="secondary small" onClick={onLoadDemo}>
-          Cargar ejemplos
-        </button>
+        <div className="actions">
+          <button type="button" className="kio-guide" onClick={onGuide}>
+            <Mascot variant="preguntas" className="kio-btn" alt="" />
+            Guiar con Kio
+          </button>
+          <button type="button" className="secondary small" onClick={onLoadDemo}>
+            Cargar ejemplos
+          </button>
+        </div>
       </div>
 
       {skills.length === 0 ? (

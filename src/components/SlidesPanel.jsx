@@ -2,22 +2,17 @@ import { ChevronLeft, ChevronRight, FileCode, FileDown, PanelRightClose, Present
 import { useEffect, useMemo, useState } from 'react'
 import { previewDoc } from '../utils/deck.js'
 import { downloadHtml, downloadPptx } from '../utils/exportDeck.js'
-import { THEMES, detectTheme } from '../utils/themes.js'
+import { THEMES } from '../utils/themes.js'
 import { findSlides } from '../utils/slides.js'
 
-/** Vista previa lateral; no se muestra si no hay diapositivas. */
 const ADJUSTMENTS = [
   { label: 'Menos láminas', prompt: 'Rehaz las diapositivas con menos láminas, conservando lo esencial.' },
   { label: 'Más láminas', prompt: 'Rehaz las diapositivas con más láminas y más detalle.' },
   { label: 'Más práctico', prompt: 'Rehaz las diapositivas con un enfoque práctico y ejemplos.' },
 ]
 
-export default function SlidesPanel({ messages, busy, onSend }) {
-  const requested = detectTheme(messages)
-  const [picked, setPicked] = useState(null)
-  const theme = picked ?? requested ?? 'verde'
-  // Un color pedido en el chat manda sobre el elegido antes con un chip.
-  useEffect(() => setPicked(null), [requested])
+/** Vista previa lateral; no se muestra si no hay diapositivas. */
+export default function SlidesPanel({ messages, busy, theme, onPickTheme, onSend }) {
   const slides = useMemo(() => findSlides(messages), [messages])
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(() => window.innerWidth > 1100)
@@ -94,7 +89,7 @@ export default function SlidesPanel({ messages, busy, onSend }) {
               aria-pressed={theme === key}
               aria-label={`Paleta ${palette.label}`}
               title={palette.label}
-              onClick={() => setPicked(key)}
+              onClick={() => onPickTheme(key)}
             />
           ))}
         </div>

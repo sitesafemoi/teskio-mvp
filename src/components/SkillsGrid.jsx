@@ -59,7 +59,7 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
                   type="button"
                   className="card-main"
                   onClick={() => onSelect(skill)}
-                  aria-label={`Abrir ${skill.name}`}
+                  aria-label={`Usar ${skill.name} en el chat`}
                 >
                   <img src={illustrationFor(skill)} alt="" />
                   <strong className="skill-name">{skill.name}</strong>
@@ -71,9 +71,9 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
                     type="button"
                     className="small"
                     onClick={() => onSelect(skill)}
-                    aria-label={`Ejecutar ${skill.name}`}
+                    aria-label={`Usar ${skill.name}`}
                   >
-                    Ejecutar
+                    Usar en el chat
                   </button>
                   <button
                     type="button"

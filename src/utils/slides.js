@@ -58,10 +58,13 @@ export function parseSlides(text = '') {
   return slides
 }
 
+const SLIDES_WORDS = /diapositiva|l[áa]mina|slide|presentaci[óo]n|exposici[óo]n|power\s?point|pptx/i
+export const isSlidesRoutine = (skill) => Boolean(skill) && SLIDES_WORDS.test(`${skill.taskType} ${skill.name}`)
+
 /** ¿El último mensaje pide diapositivas, o se está corrigiendo una presentación? */
 export function wantsSlides(messages) {
   const last = messages.findLast((message) => message.role === 'user')
-  return /diapositiva|l[áa]mina|slide|presentaci[óo]n|power\s?point|pptx/i.test(last?.content ?? '') || findSlides(messages).length > 0
+  return SLIDES_WORDS.test(last?.content ?? '') || findSlides(messages).length > 0
 }
 
 /** Diapositivas de la respuesta más reciente que las contenga. */

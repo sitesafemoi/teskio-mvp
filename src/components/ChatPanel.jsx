@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUp, Check, Mic, Paperclip, Sparkles, Square, X } from 'lucide-react'
+import { ArrowRight, ArrowUp, Check, Copy, Layers, Mic, Paperclip, Sparkles, Square, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
@@ -43,7 +43,29 @@ const STATUS = {
   other: 'No se puede leer',
 }
 
-export function Attachment({ file, onRemove }) {
+function CopyButton({ text }) {
+  const [label, setLabel] = useState('Copiar')
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(text)
+      setLabel('Copiado')
+    } catch {
+      setLabel('No se pudo copiar')
+    }
+    setTimeout(() => setLabel('Copiar'), 2000)
+  }
+  return (
+    <button type="button" className="secondary small with-icon msg-copy" onClick={copy}>
+      {label === 'Copiado' ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />} {label}
+    </button>
+  )
+}
+
+// "Tipo:" solo le sirve al visor de diapositivas.
+const visibleText = (message) =>
+  message.role === 'assistant' ? message.content.replace(/^Tipo: .*\n/gim, '') : message.content
+
+function Attachment({ file, onRemove }) {
   return (
     <div className="attachment">
       {file.kind === 'image' ? (
@@ -71,6 +93,9 @@ export default function ChatPanel({
   messages,
   busy,
   saveState,
+  routine,
+  onClearRoutine,
+  onUseSaved,
   recentSkills = [],
   onSend,
   onSave,
@@ -82,6 +107,7 @@ export default function ChatPanel({
   const [draft, setDraft] = useState('')
   const list = useRef(null)
   const picker = useRef(null)
+  const input = useRef(null)
   const [files, setFiles] = useState([])
   const [fileError, setFileError] = useState('')
   const [reading, setReading] = useState(false)
@@ -96,6 +122,10 @@ export default function ChatPanel({
     setFiles([])
     setFileError('')
   }, [isEmpty])
+  // Con una Rutina cargada solo falta escribir el tema.
+  useEffect(() => {
+    if (routine) input.current?.focus()
+  }, [routine])
   const canCorrect = messages.some((message) => message.role === 'assistant')
   const saving = saveState?.status === 'saving'
   const saved = saveState?.status === 'saved'
@@ -119,7 +149,7 @@ export default function ChatPanel({
     setDraft('')
     setFiles([])
     setFileError('')
-    onSend(text || 'Revisa el archivo adjunto.', files)
+    onSend(text || (routine && isEmpty ? 'Aplica la Rutina al archivo adjunto.' : 'Revisa el archivo adjunto.'), files)
   }
 
   async function addFiles(event) {
@@ -154,26 +184,30 @@ export default function ChatPanel({
         <div className="welcome-view">
           <div className="welcome-hero">
             <Mascot variant="default" className="mascot-hero" alt="Kio, la mascota de Teskio" />
-            <h2 className="welcome-title">¿Qué rutina preparamos hoy?</h2>
+            <h2 className="welcome-title">{routine ? 'Tu Rutina está lista' : '¿Qué rutina preparamos hoy?'}</h2>
             <p className="welcome-subtitle">
-              Pide una tarea, ajusta el tono con Kio y guárdala como rutina reutilizable.
+              {routine
+                ? 'Escribe el tema nuevo o adjunta el material, y Teskio lo hará con el mismo estilo.'
+                : 'Pide una tarea, ajusta el tono con Kio y guárdala como rutina reutilizable.'}
             </p>
-            <div className="chips starters">
-              {STARTERS.map((starter) => (
-                <button
-                  key={starter}
-                  type="button"
-                  className="chip starter"
-                  disabled={busy}
-                  onClick={() => onSend(starter)}
-                >
-                  {starter}
-                </button>
-              ))}
-            </div>
+            {!routine && (
+              <div className="chips starters">
+                {STARTERS.map((starter) => (
+                  <button
+                    key={starter}
+                    type="button"
+                    className="chip starter"
+                    disabled={busy}
+                    onClick={() => onSend(starter)}
+                  >
+                    {starter}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
 
-          {recentSkills.length > 0 && (
+          {!routine && recentSkills.length > 0 && (
             <div className="recent-routines">
               <div className="recent-head">
                 <span className="recent-title">
@@ -211,7 +245,8 @@ export default function ChatPanel({
             {messages.map((message, index) => (
               <div key={index} className={`msg ${message.role}`}>
                 <span className="msg-role">{message.role === 'user' ? 'Tú' : BRAND.name}</span>
-                <div className="msg-text">{message.role === 'assistant' ? message.content.replace(/^Tipo: .*\n/gim, '') : message.content}</div>
+                <div className="msg-text">{visibleText(message)}</div>
+                {message.role === 'assistant' && <CopyButton text={visibleText(message)} />}
                 {message.attachments && (
                   <div className="attachments">
                     {message.attachments.map((file) => (
@@ -255,6 +290,29 @@ export default function ChatPanel({
         )}
 
         <form className="composer" onSubmit={submit}>
+          {routine && (
+            <details className="active-routine">
+              <summary>
+                <Layers size={15} strokeWidth={1.5} aria-hidden="true" />
+                <span>Usando la Rutina <strong>{routine.name}</strong></span>
+                <small>Ver detalle</small>
+                <button
+                  type="button"
+                  className="attachment-remove"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    onClearRoutine()
+                  }}
+                  disabled={busy}
+                  aria-label="Dejar de usar la Rutina"
+                  title="Dejar de usar la Rutina"
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </summary>
+              <pre>{JSON.stringify(routine, null, 2)}</pre>
+            </details>
+          )}
           {files.length > 0 && (
             <div className="attachments">
               {files.map((file) => (
@@ -267,10 +325,11 @@ export default function ChatPanel({
             </div>
           )}
           <textarea
+            ref={input}
             rows={isEmpty ? 2 : 2}
             value={draft}
             aria-label="Escribe tu tarea o corrección"
-            placeholder="Ej.: Hazme un informe sobre energías renovables"
+            placeholder={routine && isEmpty ? 'Ej.: Energía solar en el Ecuador' : 'Ej.: Hazme un informe sobre energías renovables'}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={handleKeyDown}
             readOnly={dictation.listening}
@@ -345,7 +404,12 @@ export default function ChatPanel({
 
         {saveState && (
           <p className={`save-status ${saveState.status}`} role="status">
-            {saveState.text}
+            {saveState.text}{' '}
+            {saved && (
+              <button type="button" className="small" onClick={onUseSaved}>
+                Usar con otro tema
+              </button>
+            )}
           </p>
         )}
       </div>

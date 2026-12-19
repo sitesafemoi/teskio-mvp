@@ -1246,3 +1246,12 @@ button.slides-open { position: fixed; top: 0.75rem; right: 0.75rem; z-index: 22;
 .swatches { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 button.swatch { width: 1.6rem; height: 1.6rem; padding: 0; border-radius: 50%; border: 2px solid var(--teskio-border-strong); }
 button.swatch[aria-pressed="true"] { border-color: var(--teskio-text); outline: 2px solid var(--teskio-accent); }
+
+/* Rutina activa en el chat */
+.active-routine { margin: 0 0 0.5rem; padding: 0; border: 1px solid var(--teskio-accent); border-radius: 12px; font-size: 0.82rem; }
+.active-routine summary { display: flex; margin: 0; align-items: center; gap: 0.5rem; padding: 0.4rem 0.6rem; cursor: pointer; list-style: none; }
+.active-routine summary::-webkit-details-marker { display: none; }
+.active-routine summary span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.active-routine summary small { color: var(--teskio-muted); text-decoration: underline; }
+.active-routine pre { max-height: 9rem; margin: 0; padding: 0.6rem; overflow: auto; border-top: 1px solid var(--teskio-border); font-size: 0.74rem; }
+button.msg-copy { margin-top: 0.6rem; }

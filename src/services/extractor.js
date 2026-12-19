@@ -1,9 +1,13 @@
+import { findSlides, isSlidesRoutine } from '../utils/slides.js'
 import { chat } from './llm.js'
 
 const EXTRACT_PROMPT = `Analiza la conversación anterior y resume CÓMO quiere el usuario que se haga esta tarea, para repetirla con otros temas.
 Responde SOLO con un JSON válido, sin texto adicional, con esta forma exacta:
 {"name":"","taskType":"","tone":"","structure":[],"rules":[],"avoid":[]}
 No incluyas el tema concreto: solo el estilo, la estructura y las reglas, incluidas las correcciones del usuario.`
+
+const SLIDES_EXTRACT = `
+Es una presentación. En "taskType" pon "diapositivas". En "structure" pon una entrada por cada lámina de la última versión, en orden, con su función genérica y su tipo entre paréntesis; por ejemplo "Portada (portada)", "Objetivo general (idea)", "Funcionamiento por bloques (diagrama)". No menciones el tema, ni colores, ni palabras propias de él.`
 
 function toText(value) {
   if (typeof value === 'string') return value.trim()
@@ -60,14 +64,21 @@ function fallbackSkill(messages) {
   return { name: first.slice(0, 40), rules: [first, ...corrections].filter(Boolean) }
 }
 
-/** Devuelve { skill, usedFallback, provider }. Nunca lanza: siempre hay una Skill para guardar. */
-export async function extractSkill(messages) {
+/**
+ * Devuelve { skill, usedFallback, provider }. Nunca lanza: siempre hay una Skill para guardar.
+ * "theme" es la paleta visible al guardar; "routine", la Rutina con la que se hizo el chat.
+ */
+export async function extractSkill(messages, { theme, routine } = {}) {
+  const deck = findSlides(messages)
+  const slides = deck.length > 0
   let parsed = null
   let provider = null
   try {
     // Para extraer el estilo no hace falta reenviar los adjuntos.
     const history = messages.map(({ role, content }) => ({ role, content }))
-    const reply = await chat([...history, { role: 'user', content: EXTRACT_PROMPT }])
+    const base = routine ? [{ role: 'system', content: routinePrompt(routine) }] : []
+    const prompt = EXTRACT_PROMPT + (slides ? SLIDES_EXTRACT : '')
+    const reply = await chat([...base, ...history, { role: 'user', content: prompt }], { slides })
     provider = reply.provider
     if (reply.source === 'llm') parsed = parseSkillJson(reply.text)
   } catch (error) {
@@ -78,22 +89,30 @@ export async function extractSkill(messages) {
   const skill = normalizeSkill({ ...(parsed ?? backup), id: '' })
   // Un JSON a medias no debe dejar la Skill sin instrucciones.
   if (!skill.structure.length && !skill.rules.length) skill.rules = backup.rules
+  if (slides) {
+    if (!isSlidesRoutine(skill)) skill.taskType = 'diapositivas'
+    if (!skill.structure.length) skill.structure = deck.map((slide) => (slide.kind ? `${slide.title} (${slide.kind})` : slide.title))
+    // detectTheme lee esta regla al usar la Rutina; va al final para que mande.
+    if (theme) skill.rules = [...skill.rules.filter((rule) => !/^paleta de color/i.test(rule)), `Paleta de color ${theme}`]
+  }
   return { skill, usedFallback: !parsed, provider }
 }
 
-export function buildSkillMessages(skill, input) {
+/** Instrucciones que aplican una Rutina guardada a un tema nuevo dentro del chat. */
+export function routinePrompt(skill) {
   const list = (items) => items.map((item) => `- ${item}`).join('\n') || '- (libre)'
-  const system = `Eres Teskio. Ejecuta la tarea "${skill.name}" (tipo: ${skill.taskType}).
+  const slides = isSlidesRoutine(skill)
+    ? '\nGenera diapositivas. Si la estructura indica tipos entre paréntesis, haz una por cada elemento, en el mismo orden y con ese tipo; si no, sigue su orden y la cantidad de láminas que digan las reglas. El título de cada una habla del tema nuevo y no lleva ese paréntesis. Cambia el tipo solo si el contenido nuevo no encaja.'
+    : ''
+  return `
+
+El usuario activó su Rutina guardada "${skill.name}" (tipo: ${skill.taskType}). Su mensaje trae un tema o material nuevo: aplícale la Rutina y entrega el resultado completo, sin preguntar.
 Tono: ${skill.tone}
 Estructura:
 ${list(skill.structure)}
 Reglas:
 ${list(skill.rules)}
 Evita:
-${list(skill.avoid)}
-Responde en español y entrega solo el resultado, en texto plano: sin símbolos de Markdown como ** o #.`
-  return [
-    { role: 'system', content: system },
-    { role: 'user', content: input },
-  ]
+${list(skill.avoid)}${slides}
+Si el usuario pide después un cambio, ese cambio manda sobre la Rutina.`
 }

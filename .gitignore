@@ -1,0 +1,27 @@
+# Entornos y secretos
+.env
+.env.*
+!.env.example
+
+# Dependencias y build
+node_modules/
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Firebase
+.firebase/
+.firebaserc
+firebase-debug.log*
+firestore-debug.log*
+serviceAccount*.json
+
+# Logs, sistema y editores
+*.log
+*.local
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/

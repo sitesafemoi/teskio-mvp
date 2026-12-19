@@ -1,0 +1,20 @@
+[
+  {
+    "id": "mock-informe-academico",
+    "name": "Informe académico",
+    "taskType": "informe",
+    "tone": "formal, claro y en tercera persona",
+    "structure": ["Título", "Introducción", "Objetivos", "Desarrollo", "Conclusiones", "Referencias (APA 7)"],
+    "rules": ["Párrafos cortos, de máximo 6 líneas", "Cada objetivo empieza con un verbo en infinitivo", "Las conclusiones responden a los objetivos"],
+    "avoid": ["Primera persona", "Frases de relleno", "Inventar citas o referencias"]
+  },
+  {
+    "id": "mock-diapositivas",
+    "name": "Diapositivas de exposición",
+    "taskType": "diapositivas",
+    "tone": "directo y didáctico",
+    "structure": ["Portada", "Problema", "Conceptos clave", "Ejemplo", "Conclusiones", "Preguntas"],
+    "rules": ["Máximo 5 viñetas por diapositiva", "Máximo 10 palabras por viñeta", "Sugerir una imagen por diapositiva"],
+    "avoid": ["Bloques de texto largos", "Tecnicismos sin explicar"]
+  }
+]

@@ -1,0 +1,85 @@
+# Teskio
+
+**Tus tareas repetitivas, listas en un clic.**
+TsachiTech Fest 2026 · Santo Domingo de los Tsáchilas, Ecuador · 19 de diciembre de 2026.
+
+Aplicación web para estudiantes universitarios que convierte una conversación normal en una **Skill reutilizable**: una plantilla para diapositivas, informes, revisiones y otras tareas repetitivas.
+
+## El problema
+
+Cada semana el estudiante vuelve a explicarle a la IA el mismo formato: el tono que pide el docente, la estructura del informe, lo que no debe aparecer. Pierde tiempo, y el resultado cambia en cada intento. Teskio guarda esas correcciones una vez y las reutiliza.
+
+## Flujo MVP
+
+1. El estudiante chatea, pide una tarea y corrige tono, estructura o formato.
+2. Pulsa **Guardar en mi panel** y Teskio extrae la Skill en JSON.
+3. En el panel elige una tarjeta, pega un texto o tema nuevo y ejecuta.
+4. Obtiene el resultado con el mismo estilo.
+
+Fuera del MVP (solo en el pitch): modelo por tokens y marketplace de Skills por carrera. Sin pagos ni login.
+
+## Stack
+
+React + Vite · Firebase Firestore (opcional) · API de LLM compatible con OpenAI · GitHub.
+
+## Levantar en local
+
+Requiere Node 22.12 o superior.
+
+```bash
+npm install
+cp .env.example .env   # en PowerShell: Copy-Item .env.example .env
+npm run dev            # http://localhost:5173
+```
+
+Sin claves, la app funciona con respuestas simuladas y avisadas en pantalla. Con `VITE_OPENROUTER_API_KEY` ya usa IA real. Reinicia `npm run dev` después de cambiar `.env`.
+
+> Las variables `VITE_*` quedan visibles en el navegador. No publiques en internet un build con claves reales; para la demo, corre en local.
+
+## Contingencia
+
+| Falla | Respaldo automático |
+| --- | --- |
+| Proveedor principal (error, timeout, `429`) | OpenRouter `prime-intellect/intellect-4:free` |
+| Fallan ambos proveedores | Respuesta simulada con aviso |
+| El modelo devuelve JSON sucio | `extractor.js` lo limpia; si no puede, arma la Skill con los mensajes del usuario |
+| Firestore caído o sin configurar | `localStorage` + `mockSkills.json` |
+| Sin internet | `VITE_MOCK_MODE=true` |
+
+Plan B del pitch: video de la demo grabado antes de las 3:15 p. m.
+
+Firestore: la colección es `skills`. Sin login, las reglas deben permitir lectura y escritura a esa colección; usa un proyecto solo para la demo y ciérralo después del evento.
+
+## Contrato JSON de una Skill
+
+```json
+{ "id": "", "name": "", "taskType": "", "tone": "", "structure": [], "rules": [], "avoid": [] }
+```
+
+`structure`, `rules` y `avoid` son listas de texto. `normalizeSkill()` en `src/services/extractor.js` garantiza esta forma. No cambiar sin avisar a las 3 máquinas.
+
+## Reparto de las 3 máquinas
+
+| Máquina | Rol | Archivos |
+| --- | --- | --- |
+| PC 1 | Main, pruebas, integración | `.gitignore`, `.env.example`, `src/services/*`, `src/App.jsx`, merges |
+| PC 2 | Mando de código (UI) | `src/components/*` |
+| PC 3 | Branding, pitch, apoyo | Logo, `public/assets/teskio-mascot.png`, `src/data/mockSkills.json`, guion y diapositivas |
+
+## Cronograma de cortes
+
+| Hora | Corte |
+| --- | --- |
+| 12:15 | Base subida a `main`; las 3 máquinas la levantan |
+| 12:45 | IA real respondiendo con clave en `.env` |
+| 13:30 | Flujo completo: chat → guardar → ejecutar |
+| 14:15 | UI, mascota y Firebase (si no está, se queda `localStorage`) |
+| 14:45 | **Congelar funciones**: solo correcciones |
+| 15:15 | Video de respaldo y 2 ensayos de 3 minutos |
+| 15:30 | Push final y entrega |
+| 15:45 | Pitch |
+
+## Git
+
+- Cada máquina trabaja en su rama y PC 1 integra en `main`.
+- Commits únicamente a nombre del autor humano, sin líneas de coautoría ni menciones a asistentes de IA.

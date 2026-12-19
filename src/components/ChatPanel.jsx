@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
 import { ACCEPT, MAX_FILES, formatSize, readAttachment } from '../services/attachments.js'
+import KioBubble from './KioBubble.jsx'
 import Mascot from './Mascot.jsx'
 import ModelSelector from './ModelSelector.jsx'
 
@@ -146,10 +147,6 @@ export default function ChatPanel({
             <p className="welcome-subtitle">
               Pide una tarea, ajusta el tono con Kio y guárdala como rutina reutilizable.
             </p>
-            <button type="button" className="kio-guide" onClick={onGuide}>
-              <Mascot variant="preguntas" className="kio-btn" alt="" />
-              Guiar con Kio
-            </button>
             <div className="chips starters">
               {STARTERS.map((starter) => (
                 <button
@@ -223,6 +220,8 @@ export default function ChatPanel({
           </div>
         </div>
       )}
+
+      <KioBubble compact={!isEmpty} onClick={onGuide} />
 
       <div className="composer-dock">
         {canCorrect && (

@@ -1157,3 +1157,12 @@ button.drawer-close, button.menu-toggle { display: none; }
   button.drawer-close { display: inline-flex; }
   button.menu-toggle { display: inline-flex; align-self: flex-start; flex: none; margin: 0.6rem 0.75rem 0; padding: 0.45rem; }
 }
+
+/* Selector de modelo */
+.model-selector { position: relative; }
+button.model-trigger { display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.35rem 0.7rem; border-radius: 999px; background: transparent; color: var(--teskio-muted); font-size: 0.82rem; }
+button.model-trigger:hover:not(:disabled), button.model-trigger[aria-expanded="true"] { background: var(--teskio-surface-hover); color: var(--teskio-text); }
+.model-menu { position: absolute; bottom: calc(100% + 0.5rem); left: 0; z-index: 40; min-width: 15rem; display: flex; flex-direction: column; padding: 0.35rem; border-radius: 14px; background: var(--teskio-surface); border: 1px solid var(--teskio-border-strong); box-shadow: var(--teskio-shadow); }
+button.model-option { display: grid; grid-template-columns: 1fr auto 1rem; align-items: center; gap: 0.6rem; padding: 0.5rem 0.65rem; border-radius: 10px; background: transparent; color: var(--teskio-text); text-align: left; font-size: 0.86rem; }
+button.model-option:hover:not(:disabled) { background: var(--teskio-surface-hover); }
+button.model-option small { color: var(--teskio-muted); font-size: 0.74rem; }

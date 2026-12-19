@@ -2,7 +2,7 @@ import { ArrowRight, ArrowUp, Check, Mic, Paperclip, Sparkles, Square, X } from 
 import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
-import { ACCEPT, MAX_FILES, formatSize, readAttachment } from '../services/attachments.js'
+import { ACCEPT, MAX_FILES, formatSize, pendingAttachment, readAttachment } from '../services/attachments.js'
 import KioBubble from './KioBubble.jsx'
 import Mascot from './Mascot.jsx'
 import ModelSelector from './ModelSelector.jsx'
@@ -35,6 +35,14 @@ const CHIPS = [
   { label: 'Sin primera persona', prompt: 'Evita la primera persona y usa un estilo impersonal.' },
 ]
 
+const STATUS = {
+  loading: 'Extrayendo texto…',
+  text: 'Listo para analizar',
+  image: 'Listo para analizar',
+  scanned: 'PDF escaneado',
+  other: 'No se puede leer',
+}
+
 function Attachment({ file, onRemove }) {
   return (
     <div className="attachment">
@@ -46,9 +54,8 @@ function Attachment({ file, onRemove }) {
       <span className="attachment-info">
         <strong title={file.name}>{file.name}</strong>
         <small>
-          {formatSize(file.size)}
-          {file.kind === 'other' && ' · solo nombre'}
-          {file.truncated && ' · recortado'}
+          {formatSize(file.size)} · {STATUS[file.kind]}
+          {file.truncated && ' (parcial)'}
         </small>
       </span>
       {onRemove && (
@@ -121,10 +128,14 @@ export default function ChatPanel({
     setFileError(chosen.length + files.length > MAX_FILES ? `Máximo ${MAX_FILES} archivos.` : '')
     setReading(true)
     for (const file of chosen.slice(0, MAX_FILES - files.length)) {
+      const pending = pendingAttachment(file)
+      setFiles((current) => [...current, pending])
       try {
         const attachment = await readAttachment(file)
-        setFiles((current) => [...current, attachment])
+        // Si se quitó mientras se leía, no reaparece.
+        setFiles((current) => current.map((item) => (item.id === pending.id ? { ...attachment, id: pending.id } : item)))
       } catch (error) {
+        setFiles((current) => current.filter((item) => item.id !== pending.id))
         setFileError(error.message)
       }
     }
@@ -264,9 +275,14 @@ export default function ChatPanel({
             onKeyDown={handleKeyDown}
             readOnly={dictation.listening}
           />
+          {files.some((file) => file.kind === 'scanned') && (
+            <p className="composer-note" role="alert">
+              Este PDF está escaneado y no tiene texto para leer. Pega un resumen o sube capturas de las páginas como imagen.
+            </p>
+          )}
           {files.some((file) => file.kind === 'other') && (
             <p className="composer-note" role="alert">
-              La IA no puede leer PDF, DOCX ni formatos similares: solo recibe el nombre. Pega el texto aquí o sube un .txt o .md.
+              No se puede leer este archivo. Pega el texto o súbelo como PDF, .txt, .md o imagen.
             </p>
           )}
           {(fileError || dictation.error) && (

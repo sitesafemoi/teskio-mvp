@@ -24,7 +24,7 @@ const ADJUSTMENTS = [
 ]
 
 const MAX_TEMPLATE = 1500
-const UNREADABLE_NOTE = 'PDF, Word y similares no se pueden leer aquí: solo se anota el nombre. Usa .txt, .md o una imagen.'
+const UNREADABLE_NOTE = 'Este archivo no se puede leer. Usa PDF, .txt, .md o una imagen.'
 
 function buildSkill(data) {
   const { category, adjustments, template } = data
@@ -199,6 +199,7 @@ export default function KioWizard({ onClose, onSave, onRun }) {
                     {template.kind === 'image' && (template.summary ? ' · formato analizado' : ' · no se pudo analizar, no se aplicará')}
                   </p>
                 )}
+                {template?.kind === 'scanned' && <p className="composer-note" role="alert">Este PDF está escaneado y no tiene texto. Sube una captura como imagen.</p>}
                 {template?.kind === 'other' && <p className="composer-note" role="alert">{UNREADABLE_NOTE}</p>}
               </>
             )}

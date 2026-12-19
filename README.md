@@ -77,7 +77,7 @@ Firestore: la colección es `skills`. Sin login, las reglas deben permitir lectu
 
 ## Adjuntos y dictado
 
-- **Adjuntos:** hasta 3 por mensaje (8 MB cada uno), leídos en el navegador; no se guardan. Se envían a la IA las imágenes (solo a OpenAI) y los primeros 8000 caracteres de archivos de texto. De PDF, Word y similares solo va el nombre.
+- **Adjuntos:** hasta 3 por mensaje (8 MB cada uno), leídos en el navegador; no se guardan. Se envían a la IA las imágenes (solo a OpenAI) y los primeros 8000 caracteres de archivos de texto. De los PDF se extrae el texto en el navegador (hasta 40 páginas o 40 000 caracteres); los escaneados no tienen texto. De Word y similares solo va el nombre.
 - **Dictado:** usa Web Speech API (es-EC, con es-ES de respaldo). Necesita internet y permiso de micrófono, y el audio lo procesa el servicio del navegador. Transcribe sin enviar.
 
 ## Cronograma de cortes

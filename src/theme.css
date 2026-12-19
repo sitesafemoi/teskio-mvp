@@ -1,0 +1,16 @@
+:root {
+  --teskio-primary: #8055A5;
+  --teskio-primary-dark: #563782;
+  --teskio-lavender: #E8DDF5;
+  --teskio-sage: #C9DDB1;
+  --teskio-cream: #FCE7BD;
+  --teskio-blue: #D5EBF3;
+  --teskio-pink: #F5DDED;
+  --teskio-background: #FAF8FC;
+  --teskio-text: #291B40;
+  --teskio-white: #FFFFFF;
+  --teskio-muted: #6E627B;
+  --teskio-radius: 20px;
+  --teskio-shadow: 0 4px 12px rgba(64, 42, 91, .12);
+  --teskio-font: "Nunito", "Segoe UI", sans-serif;
+}

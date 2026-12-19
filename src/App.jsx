@@ -104,7 +104,7 @@ export default function App() {
       <header>
         <Mascot />
         <div>
-          <h1>{BRAND.name}</h1>
+          <h1><img className="logo" src={BRAND.logoPath} alt={BRAND.name} /></h1>
           <p>{BRAND.tagline}</p>
         </div>
         <button

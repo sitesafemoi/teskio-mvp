@@ -1,3 +1,17 @@
+const ILLUSTRATIONS = [
+  [/diapositiva|presenta|exposici/i, 'presentations'],
+  [/informe|reporte|ensayo/i, 'reports'],
+  [/resum|explic|s[ií]ntesis/i, 'summaries'],
+  [/plan|cronograma|horario/i, 'planner'],
+  [/flash|tarjeta|memor/i, 'flashcards'],
+  [/simula|examen|cuestionario/i, 'simulation'],
+]
+
+function illustrationFor(skill) {
+  const match = ILLUSTRATIONS.find(([pattern]) => pattern.test(`${skill.taskType} ${skill.name}`))
+  return `/assets/illustrations/skills/${match?.[1] ?? 'reports'}.svg`
+}
+
 export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate, onDelete, onLoadDemo }) {
   return (
     <section className="panel">
@@ -10,6 +24,7 @@ export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate,
         {skills.map((skill) => (
           <article key={skill.id} className={`card ${skill.id === highlightId ? 'new' : ''}`}>
             <button className="card-main" onClick={() => onSelect(skill)}>
+              <img src={illustrationFor(skill)} alt="" />
               <strong>{skill.name}</strong>
               <small>{skill.taskType} · {skill.tone}</small>
             </button>

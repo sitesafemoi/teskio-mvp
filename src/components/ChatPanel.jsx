@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BRAND } from '../config/brand.js'
 
 const CHIPS = [
   { label: 'Tono académico', prompt: 'Reescríbelo con un tono académico y formal.' },
@@ -23,7 +24,12 @@ export default function ChatPanel({ messages, busy, saveState, onSend, onSave, o
     <section className="panel">
       <h2>Chat</h2>
       <div className="messages">
-        {messages.length === 0 && <p>Pide una tarea y luego corrige tono, estructura o formato.</p>}
+        {messages.length === 0 && (
+          <div className="empty">
+            <img src={BRAND.mascotPath} alt="" onError={(e) => (e.currentTarget.hidden = true)} />
+            <p>Pide una tarea y luego corrige tono, estructura o formato.</p>
+          </div>
+        )}
         {messages.map((message, index) => (
           <div key={index} className={`msg ${message.role}`}>{message.content}</div>
         ))}

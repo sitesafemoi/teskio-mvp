@@ -1,4 +1,4 @@
-// Skills: siempre en localStorage; Firestore además, si está configurado.
+// Skills: siempre en localStorage; Firestore además, si VITE_USE_FIREBASE=true.
 import mockSkills from '../data/mockSkills.json'
 import { normalizeSkill } from './extractor.js'
 import { MOCK_MODE } from './llm.js'
@@ -14,7 +14,10 @@ const firebaseConfig = {
   projectId: env.VITE_FIREBASE_PROJECT_ID,
   appId: env.VITE_FIREBASE_APP_ID,
 }
-const useFirebase = !MOCK_MODE && Boolean(firebaseConfig.apiKey && firebaseConfig.projectId)
+const useFirebase =
+  env.VITE_USE_FIREBASE === 'true' &&
+  !MOCK_MODE &&
+  Object.values(firebaseConfig).every(Boolean)
 
 let firebasePromise
 function getFirebase() {

@@ -20,7 +20,7 @@ Fuera del MVP (solo en el pitch): modelo por tokens y marketplace de Skills por 
 
 ## Stack
 
-React + Vite · Firebase Firestore (opcional) · API de LLM compatible con OpenAI · GitHub.
+React + Vite · Firebase Firestore (opcional) · OpenAI (`gpt-4o-mini`) con respaldo en OpenRouter · GitHub.
 
 ## Levantar en local
 
@@ -32,7 +32,16 @@ cp .env.example .env   # en PowerShell: Copy-Item .env.example .env
 npm run dev            # http://localhost:5173
 ```
 
-Sin claves, la app funciona con respuestas simuladas y avisadas en pantalla. Con `VITE_OPENROUTER_API_KEY` ya usa IA real. Reinicia `npm run dev` después de cambiar `.env`.
+Variables mínimas en `.env` (`.env` no viaja con git: cada PC crea el suyo):
+
+```bash
+VITE_LLM_PROVIDER=openai
+VITE_OPENAI_API_KEY=
+VITE_OPENAI_MODEL=gpt-4o-mini
+VITE_USE_FIREBASE=false
+```
+
+`VITE_USE_FIREBASE=true` solo con las 4 `VITE_FIREBASE_*` y las reglas de `skills` abiertas. Sin claves, la app funciona con respuestas simuladas y avisadas en pantalla. Reinicia `npm run dev` después de cambiar `.env`.
 
 > Las variables `VITE_*` quedan visibles en el navegador. No publiques en internet un build con claves reales; para la demo, corre en local.
 
@@ -40,7 +49,7 @@ Sin claves, la app funciona con respuestas simuladas y avisadas en pantalla. Con
 
 | Falla | Respaldo automático |
 | --- | --- |
-| Proveedor principal (error, timeout, `429`) | OpenRouter `prime-intellect/intellect-4:free` |
+| OpenAI (`401`, `429`, error o timeout) | OpenRouter `prime-intellect/intellect-4:free` |
 | Fallan ambos proveedores | Respuesta simulada con aviso |
 | El modelo devuelve JSON sucio | `extractor.js` lo limpia; si no puede, arma la Skill con los mensajes del usuario |
 | Firestore caído o sin configurar | `localStorage` + `mockSkills.json` |

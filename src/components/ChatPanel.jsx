@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { BRAND } from '../config/brand.js'
 import { useDictation } from '../hooks/useDictation.js'
 import { ACCEPT, MAX_FILES, formatSize, pendingAttachment, readAttachment } from '../services/attachments.js'
+import KioBubble from './KioBubble.jsx'
 import Mascot from './Mascot.jsx'
 import ModelSelector from './ModelSelector.jsx'
 
@@ -76,6 +77,7 @@ export default function ChatPanel({
   onReset,
   onSelectSkill,
   onOpenRoutines,
+  onGuide,
 }) {
   const [draft, setDraft] = useState('')
   const list = useRef(null)
@@ -229,6 +231,8 @@ export default function ChatPanel({
           </div>
         </div>
       )}
+
+      <KioBubble compact={!isEmpty} onClick={onGuide} />
 
       <div className="composer-dock">
         {canCorrect && (

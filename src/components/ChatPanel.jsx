@@ -1,7 +1,15 @@
 import { useState } from 'react'
 
-export default function ChatPanel({ messages, busy, onSend, onSave, onReset }) {
+const CHIPS = [
+  { label: 'Tono académico', prompt: 'Reescríbelo con un tono académico y formal.' },
+  { label: 'Más conciso', prompt: 'Hazlo más conciso, sin perder las ideas principales.' },
+  { label: 'Por secciones', prompt: 'Reorganízalo por secciones con títulos claros.' },
+]
+
+export default function ChatPanel({ messages, busy, saveState, onSend, onSave, onReset }) {
   const [draft, setDraft] = useState('')
+  const canCorrect = messages.some((message) => message.role === 'assistant')
+  const saving = saveState?.status === 'saving'
 
   function submit(event) {
     event.preventDefault()
@@ -19,8 +27,17 @@ export default function ChatPanel({ messages, busy, onSend, onSave, onReset }) {
         {messages.map((message, index) => (
           <div key={index} className={`msg ${message.role}`}>{message.content}</div>
         ))}
-        {busy && <p>Pensando…</p>}
+        {busy && !saving && <p>Pensando…</p>}
       </div>
+      {canCorrect && (
+        <div className="chips">
+          {CHIPS.map((chip) => (
+            <button key={chip.label} type="button" className="chip" disabled={busy} onClick={() => onSend(chip.prompt)}>
+              {chip.label}
+            </button>
+          ))}
+        </div>
+      )}
       <form onSubmit={submit}>
         <textarea
           rows={3}
@@ -34,11 +51,12 @@ export default function ChatPanel({ messages, busy, onSend, onSave, onReset }) {
             Nuevo chat
           </button>
           <button type="button" className="secondary" onClick={onSave} disabled={busy || !messages.length}>
-            Guardar en mi panel
+            {saving ? 'Guardando…' : saveState?.status === 'saved' ? '✓ Guardada' : 'Guardar en mi panel'}
           </button>
           <button type="submit" disabled={busy || !draft.trim()}>Enviar</button>
         </div>
       </form>
+      {saveState && <p className={`save-status ${saveState.status}`} role="status">{saveState.text}</p>}
     </section>
   )
 }

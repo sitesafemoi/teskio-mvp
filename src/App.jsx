@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
+import Mascot from './components/Mascot.jsx'
 import SkillRunnerModal from './components/SkillRunnerModal.jsx'
 import SkillsGrid from './components/SkillsGrid.jsx'
 import { BRAND } from './config/brand.js'
@@ -20,6 +21,12 @@ export default function App() {
   const [notice, setNotice] = useState('')
   const [chatError, setChatError] = useState('')
   const [localMode, setLocalMode] = useState(store.isLocalMode())
+  const [saveState, setSaveState] = useState(null)
+  const [projection, setProjection] = useState(false)
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('projection', projection)
+  }, [projection])
 
   async function refresh() {
     setSkills(await store.getSkills())
@@ -34,6 +41,7 @@ export default function App() {
     setMessages(history)
     setChatError('')
     setNotice('')
+    setSaveState(null)
     setBusy(true)
     try {
       const reply = await chat([CHAT_PROMPT, ...history])
@@ -46,11 +54,22 @@ export default function App() {
 
   async function save() {
     setBusy(true)
-    const { skill, usedFallback } = await extractSkill(messages)
-    await store.saveSkill(skill)
-    await refresh()
-    setNotice(`"${skill.name}" guardada en tu panel${usedFallback ? ' (extracción básica, sin IA)' : ''}.`)
-    setBusy(false)
+    setNotice('')
+    setSaveState({ status: 'saving', text: 'Guardando tu Skill…' })
+    try {
+      const { skill, usedFallback } = await extractSkill(messages)
+      await store.saveSkill(skill)
+      await refresh()
+      setSaveState({
+        status: 'saved',
+        id: skill.id,
+        text: `✓ "${skill.name}" guardada en tu panel${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
+      })
+    } catch (error) {
+      setSaveState({ status: 'error', text: `No se pudo guardar: ${error.message}` })
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function duplicate(id) {
@@ -72,6 +91,7 @@ export default function App() {
     setMessages([])
     setNotice('')
     setChatError('')
+    setSaveState(null)
   }
 
   const modes = [
@@ -82,11 +102,18 @@ export default function App() {
   return (
     <>
       <header>
-        <img src={BRAND.mascotPath} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />
+        <Mascot />
         <div>
           <h1>{BRAND.name}</h1>
           <p>{BRAND.tagline}</p>
         </div>
+        <button
+          className="secondary projection-toggle"
+          aria-pressed={projection}
+          onClick={() => setProjection((on) => !on)}
+        >
+          {projection ? 'Salir de proyección' : 'Modo proyección'}
+        </button>
       </header>
       {modes.length > 0 && <p className="banner">{modes.join(' · ')}</p>}
       {notice && <p className="notice" role="status">{notice}</p>}
@@ -100,12 +127,14 @@ export default function App() {
         <ChatPanel
           messages={messages}
           busy={busy}
+          saveState={saveState}
           onSend={(text) => ask([...messages, { role: 'user', content: text }])}
           onSave={save}
           onReset={reset}
         />
         <SkillsGrid
           skills={skills}
+          highlightId={saveState?.id}
           onSelect={setSelected}
           onDuplicate={duplicate}
           onDelete={remove}

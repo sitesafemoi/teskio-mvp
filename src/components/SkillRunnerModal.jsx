@@ -2,22 +2,35 @@ import { useState } from 'react'
 import { buildSkillMessages } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
 
+const ORIGINS = { openai: 'OpenAI', openrouter: 'OpenRouter', mock: 'Simulado' }
+
 export default function SkillRunnerModal({ skill, onClose }) {
   const [input, setInput] = useState('')
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [copyState, setCopyState] = useState('Copiar')
 
   async function run() {
     setBusy(true)
     setError('')
     setResult(null)
+    setCopyState('Copiar')
     try {
       setResult(await chat(buildSkillMessages(skill, input.trim())))
     } catch (failure) {
       setError(failure.message)
     }
     setBusy(false)
+  }
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(result.text)
+      setCopyState('✓ Copiado')
+    } catch {
+      setCopyState('No se pudo copiar: selecciona el texto')
+    }
   }
 
   return (
@@ -40,15 +53,17 @@ export default function SkillRunnerModal({ skill, onClose }) {
         {error && <p className="notice" role="alert">La IA no respondió: {error}</p>}
         {result && (
           <>
-            {result.source === 'mock' && (
-              <p className="notice">Respuesta simulada</p>
-            )}
+            <span className={`badge ${result.provider}`}>Respondió: {ORIGINS[result.provider]}</span>
             <div className="result">{result.text}</div>
             <div className="actions">
-              <button className="secondary" onClick={() => navigator.clipboard.writeText(result.text)}>Copiar</button>
+              <button className="secondary" onClick={copy}>{copyState}</button>
             </div>
           </>
         )}
+        <details>
+          <summary>Ver JSON de la Skill</summary>
+          <pre>{JSON.stringify(skill, null, 2)}</pre>
+        </details>
       </div>
     </div>
   )

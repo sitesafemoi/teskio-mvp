@@ -49,7 +49,7 @@ VITE_USE_FIREBASE=false
 
 | Falla | Respaldo automático |
 | --- | --- |
-| OpenAI (`401`, `429`, error o timeout) | OpenRouter `prime-intellect/intellect-4:free` |
+| OpenAI (`401`, `429`, error o timeout) | OpenRouter `prime-intellect/intellect-4:free` y, si está saturado, `google/gemma-4-26b-a4b-it:free` o `nvidia/nemotron-3.5-lightning:free` |
 | Fallan ambos proveedores | Aviso de error con botón **Reintentar** |
 | El modelo devuelve JSON sucio | `extractor.js` lo limpia; si no puede, arma la Skill con los mensajes del usuario |
 | Firestore caído o sin configurar | `localStorage` + `mockSkills.json` |

@@ -60,18 +60,23 @@ function fallbackSkill(messages) {
   return { name: first.slice(0, 40), rules: [first, ...corrections].filter(Boolean) }
 }
 
-/** Devuelve { skill, usedFallback }. Nunca lanza. */
+/** Devuelve { skill, usedFallback, provider }. Nunca lanza: siempre hay una Skill para guardar. */
 export async function extractSkill(messages) {
   let parsed = null
+  let provider = null
   try {
-    const { text, source } = await chat([...messages, { role: 'user', content: EXTRACT_PROMPT }])
-    if (source === 'llm') parsed = parseSkillJson(text)
+    const reply = await chat([...messages, { role: 'user', content: EXTRACT_PROMPT }])
+    provider = reply.provider
+    if (reply.source === 'llm') parsed = parseSkillJson(reply.text)
   } catch (error) {
     console.warn('No se pudo extraer con IA:', error.message)
   }
+  const backup = fallbackSkill(messages)
   // El id siempre lo generamos nosotros para no pisar Skills existentes.
-  const raw = { ...(parsed ?? fallbackSkill(messages)), id: '' }
-  return { skill: normalizeSkill(raw), usedFallback: !parsed }
+  const skill = normalizeSkill({ ...(parsed ?? backup), id: '' })
+  // Un JSON a medias no debe dejar la Skill sin instrucciones.
+  if (!skill.structure.length && !skill.rules.length) skill.rules = backup.rules
+  return { skill, usedFallback: !parsed, provider }
 }
 
 export function buildSkillMessages(skill, input) {

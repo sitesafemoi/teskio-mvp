@@ -1,4 +1,4 @@
-export default function SkillsGrid({ skills, onSelect, onDuplicate, onDelete, onLoadDemo }) {
+export default function SkillsGrid({ skills, highlightId, onSelect, onDuplicate, onDelete, onLoadDemo }) {
   return (
     <section className="panel">
       <div className="panel-head">
@@ -8,7 +8,7 @@ export default function SkillsGrid({ skills, onSelect, onDuplicate, onDelete, on
       {skills.length === 0 && <p>Aún no tienes Skills. Guarda una desde el chat o carga la demo.</p>}
       <div className="grid">
         {skills.map((skill) => (
-          <article key={skill.id} className="card">
+          <article key={skill.id} className={`card ${skill.id === highlightId ? 'new' : ''}`}>
             <button className="card-main" onClick={() => onSelect(skill)}>
               <strong>{skill.name}</strong>
               <small>{skill.taskType} · {skill.tone}</small>

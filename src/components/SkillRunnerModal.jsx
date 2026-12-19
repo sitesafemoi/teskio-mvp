@@ -4,6 +4,22 @@ import { chat } from '../services/llm.js'
 
 const ORIGINS = { openai: 'OpenAI', openrouter: 'OpenRouter', mock: 'Simulado' }
 
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    // Plan B: sin permiso o fuera de localhost, clipboard no funciona.
+    const area = document.createElement('textarea')
+    area.value = text
+    document.body.append(area)
+    area.select()
+    const copied = document.execCommand('copy')
+    area.remove()
+    return copied
+  }
+}
+
 export default function SkillRunnerModal({ skill, onClose }) {
   const [input, setInput] = useState('')
   const [result, setResult] = useState(null)
@@ -25,12 +41,7 @@ export default function SkillRunnerModal({ skill, onClose }) {
   }
 
   async function copy() {
-    try {
-      await navigator.clipboard.writeText(result.text)
-      setCopyState('✓ Copiado')
-    } catch {
-      setCopyState('No se pudo copiar: selecciona el texto')
-    }
+    setCopyState((await copyText(result.text)) ? '✓ Copiado' : 'No se pudo copiar: selecciona el texto')
   }
 
   return (

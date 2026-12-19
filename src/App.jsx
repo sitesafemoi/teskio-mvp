@@ -1,6 +1,7 @@
 import { Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
+import KioWizard from './components/KioWizard.jsx'
 import Sidebar from './components/Sidebar.jsx'
 import SlidesPanel from './components/SlidesPanel.jsx'
 import SkillRunnerModal from './components/SkillRunnerModal.jsx'
@@ -26,6 +27,8 @@ export default function App() {
   const [saveState, setSaveState] = useState(null)
   const [view, setView] = useState('chat')
   const [activeChatId, setActiveChatId] = useState(null)
+  const [wizardOpen, setWizardOpen] = useState(false)
+  const [wizardId, setWizardId] = useState(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
 
@@ -71,6 +74,18 @@ export default function App() {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function createRoutine(draft) {
+    const { skill } = await store.saveSkill(draft)
+    await refresh()
+    setSaveState(null)
+    setWizardId(skill.id)
+    return skill
+  }
+
+  function closeWizard() {
+    setWizardOpen(false)
   }
 
   async function duplicate(id) {
@@ -159,11 +174,19 @@ export default function App() {
               onReset={reset}
               onSelectSkill={setSelected}
               onOpenRoutines={() => setView('routines')}
+              onGuide={() => {
+                setWizardId(null)
+                setWizardOpen(true)
+              }}
             />
           ) : (
             <SkillsGrid
               skills={skills}
-              highlightId={saveState?.id}
+              highlightId={saveState?.id ?? wizardId}
+              onGuide={() => {
+                setWizardId(null)
+                setWizardOpen(true)
+              }}
               onSelect={setSelected}
               onDuplicate={duplicate}
               onDelete={remove}
@@ -172,6 +195,22 @@ export default function App() {
           )}
         </main>
       </div>
+
+      {wizardOpen && (
+        <KioWizard
+          onClose={() => {
+            // Al cerrar tras guardar se muestra la Rutina nueva en el panel.
+            if (wizardId) setView('routines')
+            closeWizard()
+          }}
+          onSave={createRoutine}
+          onRun={(skill) => {
+            closeWizard()
+            setView('routines')
+            setSelected(skill)
+          }}
+        />
+      )}
 
       {view === 'chat' && <SlidesPanel messages={messages} />}
 

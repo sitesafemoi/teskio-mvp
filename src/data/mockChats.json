@@ -1,0 +1,55 @@
+[
+  {
+    "id": "chat-energias-renovables",
+    "title": "Informe de energías renovables",
+    "preview": "Tono académico, 6 secciones y APA 7",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hazme un informe breve sobre energías renovables en Ecuador."
+      },
+      {
+        "role": "assistant",
+        "content": "Informe sobre energías renovables en Ecuador\n\nIntroducción: Ecuador cuenta con un alto potencial hidroeléctrico, solar y eólico gracias a su ubicación geográfica y diversidad climática.\n\nDesarrollo: La matriz eléctrica nacional depende principalmente de centrales hidroeléctricas, complementadas por proyectos fotovoltaicos y parques eólicos en la región interandina.\n\nConclusión: Diversificar las fuentes limpias reduce riesgos ante sequías y fortalece la sostenibilidad energética del país."
+      },
+      {
+        "role": "user",
+        "content": "Reescríbelo con un tono académico y formal, organizado por secciones y sin primera persona."
+      },
+      {
+        "role": "assistant",
+        "content": "Título: Panorama de las energías renovables en el Ecuador\n\nIntroducción: El presente informe analiza el aprovechamiento de las energías renovables en el territorio ecuatoriano.\n\nObjetivos:\n- Describir las principales fuentes limpias disponibles en el país.\n- Evaluar la importancia de diversificar la matriz energética.\n\nDesarrollo: Las condiciones geográficas del Ecuador favorecen la generación hidroeléctrica, solar y eólica. No obstante, la alta dependencia hidráulica evidencia la necesidad de impulsar proyectos solares y eólicos complementarios.\n\nConclusiones: La diversificación energética resulta estratégica para garantizar el suministro eléctrico sostenible y resiliente."
+      }
+    ]
+  },
+  {
+    "id": "chat-diapositivas-ciber",
+    "title": "Diapositivas de ciberseguridad",
+    "preview": "Máximo 5 viñetas cortas por lámina",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Prepara un guion de diapositivas sobre ciberseguridad básica para universitarios."
+      },
+      {
+        "role": "assistant",
+        "content": "Diapositiva 1: Portada\n- Ciberseguridad básica en la universidad\n- Protección diaria de cuentas y datos\n\nDiapositiva 2: Riesgos comunes\n- Correos de phishing disfrazados\n- Contraseñas repetidas en varios servicios\n- Redes Wi-Fi públicas sin protección\n\nDiapositiva 3: Buenas prácticas\n- Activar verificación en dos pasos\n- Usar un gestor de contraseñas\n- Revisar enlaces antes de abrirlos"
+      }
+    ]
+  },
+  {
+    "id": "chat-resumen-redes",
+    "title": "Resumen de redes neuronales",
+    "preview": "Idea central, puntos clave y repaso",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Resume los conceptos clave de redes neuronales para estudiar para el examen."
+      },
+      {
+        "role": "assistant",
+        "content": "Idea central: Una red neuronal aprende patrones ajustando pesos internos a partir de ejemplos.\n\nPuntos clave:\n- Neurona artificial: combina entradas con pesos y aplica una función de activación.\n- Capas: entrada, ocultas y salida.\n- Entrenamiento: mide el error y actualiza pesos mediante retropropagación.\n\nPreguntas de repaso:\n1. ¿Qué función cumple la tasa de aprendizaje?\n2. ¿Por qué ocurre el sobreajuste?\n3. ¿Cuál es la diferencia entre una capa densa y una de salida?"
+      }
+    ]
+  }
+]

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import ChatPanel from './components/ChatPanel.jsx'
-import Mascot from './components/Mascot.jsx'
+import Sidebar from './components/Sidebar.jsx'
 import SkillRunnerModal from './components/SkillRunnerModal.jsx'
 import SkillsGrid from './components/SkillsGrid.jsx'
 import { BRAND } from './config/brand.js'
+import mockChats from './data/mockChats.json'
 import { extractSkill } from './services/extractor.js'
 import * as store from './services/firestore.js'
 import { chat, SIMULATED } from './services/llm.js'
@@ -23,6 +24,9 @@ export default function App() {
   const [localMode, setLocalMode] = useState(store.isLocalMode())
   const [saveState, setSaveState] = useState(null)
   const [projection, setProjection] = useState(false)
+  const [view, setView] = useState('chat')
+  const [activeChatId, setActiveChatId] = useState(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   useEffect(() => {
     document.documentElement.classList.toggle('projection', projection)
@@ -38,6 +42,7 @@ export default function App() {
   }, [])
 
   async function ask(history) {
+    setView('chat')
     setMessages(history)
     setChatError('')
     setNotice('')
@@ -55,7 +60,7 @@ export default function App() {
   async function save() {
     setBusy(true)
     setNotice('')
-    setSaveState({ status: 'saving', text: 'Guardando tu Skill…' })
+    setSaveState({ status: 'saving', text: 'Guardando tu Rutina…' })
     try {
       const { skill, usedFallback } = await extractSkill(messages)
       await store.saveSkill(skill)
@@ -63,7 +68,7 @@ export default function App() {
       setSaveState({
         status: 'saved',
         id: skill.id,
-        text: `✓ "${skill.name}" guardada en tu panel${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
+        text: `✓ "${skill.name}" guardada en tus Rutinas${usedFallback ? ' (extracción básica, sin IA)' : ''}.`,
       })
     } catch (error) {
       setSaveState({ status: 'error', text: `No se pudo guardar: ${error.message}` })
@@ -84,11 +89,22 @@ export default function App() {
 
   function loadDemo() {
     setSkills(store.seedDemo())
-    setNotice('Skills de ejemplo cargadas.')
+    setNotice('Rutinas de ejemplo cargadas.')
   }
 
   function reset() {
+    setView('chat')
+    setActiveChatId(null)
     setMessages([])
+    setNotice('')
+    setChatError('')
+    setSaveState(null)
+  }
+
+  function selectChat(item) {
+    setView('chat')
+    setActiveChatId(item.id)
+    setMessages(item.messages)
     setNotice('')
     setChatError('')
     setSaveState(null)
@@ -96,52 +112,92 @@ export default function App() {
 
   const modes = [
     SIMULATED && 'IA simulada',
-    localMode && 'Skills guardadas solo en este navegador',
+    localMode && 'Guardado local',
   ].filter(Boolean)
 
   return (
-    <>
-      <header>
-        <Mascot />
-        <div>
-          <h1><img className="logo" src={BRAND.logoPath} alt={BRAND.name} /></h1>
-          <p>{BRAND.tagline}</p>
-        </div>
-        <button
-          className="secondary projection-toggle"
-          aria-pressed={projection}
-          onClick={() => setProjection((on) => !on)}
-        >
-          {projection ? 'Salir de proyección' : 'Modo proyección'}
-        </button>
-      </header>
-      {modes.length > 0 && <p className="banner">{modes.join(' · ')}</p>}
-      {notice && <p className="notice" role="status">{notice}</p>}
-      {chatError && (
-        <p className="notice" role="alert">
-          La IA no respondió: {chatError}{' '}
-          <button className="secondary small" disabled={busy} onClick={() => ask(messages)}>Reintentar</button>
-        </p>
-      )}
-      <main>
-        <ChatPanel
-          messages={messages}
-          busy={busy}
-          saveState={saveState}
-          onSend={(text) => ask([...messages, { role: 'user', content: text }])}
-          onSave={save}
-          onReset={reset}
-        />
-        <SkillsGrid
-          skills={skills}
-          highlightId={saveState?.id}
-          onSelect={setSelected}
-          onDuplicate={duplicate}
-          onDelete={remove}
-          onLoadDemo={loadDemo}
-        />
-      </main>
+    <div className="app-shell">
+      <Sidebar
+        view={view}
+        skillsCount={skills.length}
+        chats={mockChats}
+        activeChatId={activeChatId}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        onNewChat={reset}
+        onOpenRoutines={() => setView('routines')}
+        onSelectChat={selectChat}
+      />
+
+      <div className="app-main">
+        <header className="app-header">
+          <button
+            type="button"
+            className="secondary small menu-toggle"
+            aria-label={sidebarOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={sidebarOpen}
+            onClick={() => setSidebarOpen((open) => !open)}
+          >
+            ☰
+          </button>
+
+          <button type="button" className="brand-lockup" onClick={reset} aria-label={`${BRAND.name}, ir a Nuevo chat`}>
+            <img className="logo-mark" src={BRAND.symbolPath} alt="" />
+            <span className="brand-name">{BRAND.name}</span>
+            <span className="brand-cap" aria-hidden="true">🎓</span>
+          </button>
+
+          {modes.length > 0 && (
+            <span className="banner status-pill">{modes.join(' · ')}</span>
+          )}
+
+          <button
+            type="button"
+            className="projection-toggle"
+            aria-pressed={projection}
+            onClick={() => setProjection((on) => !on)}
+          >
+            {projection ? 'Salir de proyección' : 'Modo proyección'}
+          </button>
+        </header>
+
+        {notice && <p className="notice" role="status">{notice}</p>}
+        {chatError && (
+          <p className="notice" role="alert">
+            La IA no respondió: {chatError}{' '}
+            <button type="button" className="secondary small" disabled={busy} onClick={() => ask(messages)}>
+              Reintentar
+            </button>
+          </p>
+        )}
+
+        <main className="workspace">
+          {view === 'chat' ? (
+            <ChatPanel
+              messages={messages}
+              busy={busy}
+              saveState={saveState}
+              recentSkills={skills}
+              onSend={(text) => ask([...messages, { role: 'user', content: text }])}
+              onSave={save}
+              onReset={reset}
+              onSelectSkill={setSelected}
+              onOpenRoutines={() => setView('routines')}
+            />
+          ) : (
+            <SkillsGrid
+              skills={skills}
+              highlightId={saveState?.id}
+              onSelect={setSelected}
+              onDuplicate={duplicate}
+              onDelete={remove}
+              onLoadDemo={loadDemo}
+            />
+          )}
+        </main>
+      </div>
+
       {selected && <SkillRunnerModal skill={selected} onClose={() => setSelected(null)} />}
-    </>
+    </div>
   )
 }

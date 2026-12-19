@@ -1,8 +1,18 @@
-import { useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { buildSkillMessages } from '../services/extractor.js'
 import { chat } from '../services/llm.js'
+import Mascot from './Mascot.jsx'
 
-const ORIGINS = { openai: 'OpenAI', openrouter: 'OpenRouter', mock: 'Simulado' }
+const ORIGINS = {
+  openai: 'OpenAI · IA real',
+  openrouter: 'OpenRouter · IA real',
+  mock: 'Simulado · sin IA real',
+}
+
+function originLabel(result) {
+  if (ORIGINS[result.provider]) return ORIGINS[result.provider]
+  return `${result.provider ?? 'desconocido'} · ${result.source === 'mock' ? 'Simulado' : 'IA real'}`
+}
 
 async function copyText(text) {
   try {
@@ -25,54 +35,146 @@ export default function SkillRunnerModal({ skill, onClose }) {
   const [result, setResult] = useState(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const [copyState, setCopyState] = useState('Copiar')
+  const [copyState, setCopyState] = useState('idle')
+  const titleId = useId()
+
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [onClose])
+
+  useEffect(() => {
+    if (copyState !== 'copied' && copyState !== 'failed') return undefined
+    const timer = setTimeout(() => setCopyState('idle'), 2200)
+    return () => clearTimeout(timer)
+  }, [copyState])
 
   async function run() {
+    const text = input.trim()
+    if (!text || busy) return
     setBusy(true)
     setError('')
     setResult(null)
-    setCopyState('Copiar')
+    setCopyState('idle')
     try {
-      setResult(await chat(buildSkillMessages(skill, input.trim())))
+      setResult(await chat(buildSkillMessages(skill, text)))
     } catch (failure) {
       setError(failure.message)
     }
     setBusy(false)
   }
 
-  async function copy() {
-    setCopyState((await copyText(result.text)) ? '✓ Copiado' : 'No se pudo copiar: selecciona el texto')
+  function handleKeyDown(event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault()
+      run()
+    }
   }
 
+  async function copy() {
+    if (!result?.text) return
+    setCopyState((await copyText(result.text)) ? 'copied' : 'failed')
+  }
+
+  const copyLabel =
+    copyState === 'copied'
+      ? '✓ Copiado'
+      : copyState === 'failed'
+        ? 'No se pudo copiar: selecciona el texto'
+        : 'Copiar'
+
   return (
-    <div className="overlay">
-      <div className="panel modal" role="dialog" aria-label={skill.name}>
-        <h2>{skill.name}</h2>
-        <textarea
-          rows={5}
-          value={input}
-          placeholder="Pega un texto o tema nuevo"
-          onChange={(e) => setInput(e.target.value)}
-          autoFocus
-        />
-        <div className="actions">
-          <button className="secondary" onClick={onClose}>Cerrar</button>
-          <button onClick={run} disabled={busy || !input.trim()}>
-            {busy ? 'Ejecutando…' : 'Ejecutar'}
+    <div
+      className="overlay"
+      onClick={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <div
+        className="panel modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+      >
+        <div className="modal-head">
+          <div className="modal-title-group">
+            <Mascot variant="puerta" className="kio-inline" alt="" />
+            <div>
+              <h2 id={titleId}>{skill.name}</h2>
+              <p className="modal-meta">
+                <span className="skill-type">{skill.taskType}</span>
+                <span className="skill-tone">{skill.tone}</span>
+              </p>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="secondary small modal-close"
+            onClick={onClose}
+            aria-label="Cerrar ventana"
+          >
+            ✕
           </button>
         </div>
-        {error && <p className="notice" role="alert">La IA no respondió: {error}</p>}
-        {result && (
-          <>
-            <span className={`badge ${result.provider}`}>Respondió: {ORIGINS[result.provider]}</span>
-            <div className="result">{result.text}</div>
-            <div className="actions">
-              <button className="secondary" onClick={copy}>{copyState}</button>
-            </div>
-          </>
+
+        <label className="field-label" htmlFor={`${titleId}-input`}>
+          Texto o tema nuevo
+        </label>
+        <textarea
+          id={`${titleId}-input`}
+          rows={5}
+          value={input}
+          placeholder="Pega un texto o escribe un tema nuevo para aplicar esta Rutina"
+          onChange={(e) => setInput(e.target.value)}
+          onKeyDown={handleKeyDown}
+          autoFocus
+        />
+        <div className="form-foot">
+          <small className="input-hint">Ctrl+Enter para ejecutar · Esc para cerrar</small>
+          <div className="actions">
+            <button type="button" className="secondary" onClick={onClose}>Cerrar</button>
+            <button type="button" onClick={run} disabled={busy || !input.trim()}>
+              {busy ? 'Ejecutando…' : 'Ejecutar'}
+            </button>
+          </div>
+        </div>
+
+        {busy && (
+          <p className="save-status" role="status">
+            Aplicando la Rutina con tu entrada…
+          </p>
         )}
+
+        {error && (
+          <div className="notice modal-error" role="alert">
+            <span>La IA no respondió: {error}</span>
+            <button type="button" className="secondary small" disabled={busy || !input.trim()} onClick={run}>
+              Reintentar
+            </button>
+          </div>
+        )}
+
+        {result && (
+          <div className="result-wrap">
+            <div className="result-head">
+              <span className={`badge ${result.source === 'mock' ? 'mock' : result.provider}`}>
+                {originLabel(result)}
+              </span>
+              <button
+                type="button"
+                className={`secondary small copy-btn ${copyState === 'copied' ? 'copied' : ''}`}
+                onClick={copy}
+              >
+                {copyLabel}
+              </button>
+            </div>
+            <div className="result">{result.text}</div>
+          </div>
+        )}
+
         <details>
-          <summary>Ver JSON de la Skill</summary>
+          <summary>Ver JSON de la Rutina</summary>
           <pre>{JSON.stringify(skill, null, 2)}</pre>
         </details>
       </div>

@@ -20,7 +20,7 @@ Fuera del MVP (solo en el pitch): modelo por tokens y marketplace de Skills por 
 
 ## Stack
 
-React + Vite · Firebase Firestore (opcional) · OpenAI (`gpt-6-luna` por defecto) con respaldo en OpenRouter · GitHub.
+React + Vite · Firebase Firestore (opcional) · OpenAI (`gpt-6.2-sol` por defecto) con respaldo en OpenRouter · GitHub.
 
 ## Levantar en local
 

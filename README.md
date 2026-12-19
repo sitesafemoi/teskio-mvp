@@ -67,13 +67,17 @@ Firestore: la colección es `skills`. Sin login, las reglas deben permitir lectu
 
 `structure`, `rules` y `avoid` son listas de texto. `normalizeSkill()` en `src/services/extractor.js` garantiza esta forma. No cambiar sin avisar a las 3 máquinas.
 
-## Reparto de las 3 máquinas
+## Reparto del equipo
 
-| Máquina | Rol | Archivos |
+| Máquina | Estado | Responsabilidad |
 | --- | --- | --- |
-| PC 1 | Main, pruebas, integración | `.gitignore`, `.env.example`, `src/services/*`, `src/App.jsx`, merges |
-| PC 2 | Mando de código (UI) | `src/components/*` |
-| PC 3 | Branding, pitch, apoyo | Logo, `public/assets/teskio-mascot.png`, `src/data/mockSkills.json`, guion y diapositivas |
+| PC 1 | Activa | Núcleo, integración, pruebas y `main` |
+| PC 3 | Activa, sin acceso a GitHub | Branding y pitch; entrega los assets en `.zip` y PC 1 los integra |
+| PC 2 | Pendiente, en pausa | Sin tareas asignadas por ahora |
+
+## Modo proyección
+
+Pulsa **Modo proyección** y luego **F11** (pantalla completa) para ganar altura. Ajustado para pantallas desde 1024×768 y 1280×720.
 
 ## Cronograma de cortes
 
@@ -90,5 +94,5 @@ Firestore: la colección es `skills`. Sin login, las reglas deben permitir lectu
 
 ## Git
 
-- Cada máquina trabaja en su rama y PC 1 integra en `main`.
+- Cada cambio va en su rama y entra a `main` por pull request desde PC 1.
 - Commits únicamente a nombre del autor humano, sin líneas de coautoría ni menciones a asistentes de IA.
